@@ -81,3 +81,62 @@ No test used an external mail account, a public website, physical storage operat
 3. Enter `Review` in Title.
 4. Click Save.
 5. Confirm that the event appears in today's agenda.
+
+## Recovery and restart
+
+UTM created a separate stopped copy named Glacier OS phase6 at revision e42db68.
+I restarted only Glacier OS Development. The login screen and SSH connection worked.
+I used the one-time desktop login test and restored the normal login settings.
+The full scripts/test/extended run passed after the restart.
+The system and user service checks showed no failed units.
+I opened Calendar from the dock and verified its window and global menu.
+I did not boot the recovery copy. The restore test used temporary Borg archives.
+
+An earlier browser test removed its temporary profile before a new tab finished loading.
+The test now waits for that tab. One run reported a GLib connection warning during shutdown.
+The last run reported software rendering and passed without the connection warning.
+
+The Mac stores the recovery record in .local/evidence/phase6.clone.
+The local screenshot .local/evidence/phase6.png shows Calendar after the restart.
+The individual screenshots use .local/evidence/phase6-<application>.png.
+The test screenshots in .local/evidence/extended/ use sample data.
+Git excludes the screenshots and recovery record.
+
+## Source inventory
+
+These paths start at the GlacierOS repository root.
+
+    CHANGELOG.md
+    README.md
+    applications/core/files.cpp
+    applications/extended/backup.py
+    applications/extended/browser.py
+    applications/extended/common.py
+    applications/extended/icons/backup.svg
+    applications/extended/icons/browser.svg
+    applications/extended/icons/calendar.svg
+    applications/extended/icons/contacts.svg
+    applications/extended/icons/disks.svg
+    applications/extended/icons/mail.svg
+    applications/extended/icons/monitor.svg
+    applications/extended/icons/music.svg
+    applications/extended/icons/photos.svg
+    applications/extended/mailbox_ui.py
+    applications/extended/main.py
+    applications/extended/media.py
+    applications/extended/organizer.py
+    applications/extended/utilities.py
+    docs/phase-6-review.md
+    docs/roadmap.md
+    packages/changes.json
+    packages/extended.list
+    packages/extended.lock.tsv
+    scripts/bootstrap/extended
+    scripts/guest/extended
+    scripts/guest/extended.py
+    scripts/guest/packages
+    scripts/recovery/checkpoint
+    scripts/test/extended
+    scripts/test/repository
+    tests/browser.py
+    tests/extended.py
