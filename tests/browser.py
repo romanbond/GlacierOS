@@ -40,6 +40,8 @@ wait(lambda: view.get_title() == "Glacier Test")
 assert w.context.get_sandbox_enabled()
 w.bookmark()
 assert "Glacier Test" in BOOKS.read_text()
+
+
 class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -57,9 +59,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Page) as server:
     view.go_back()
     wait(lambda: view.get_title() == "Glacier Test")
     server.shutdown()
-w.tab()
+second = w.tab()
+wait(lambda: second.get_title() == "Top Sites" and not second.is_loading())
 assert w.tabs.get_n_pages() == 2
 w.close_tab()
 assert w.tabs.get_n_pages() == 1
 w.destroy()
+# Allow the web process to release its page before the temporary profile goes away.
+del second, view, w
+loop = GLib.MainLoop()
+GLib.timeout_add(500, loop.quit)
+loop.run()
 print("WebKit file and loopback HTTP pages, history, sandbox, bookmarks and tabs passed")
