@@ -81,6 +81,28 @@ The tests did not measure dropped frames, host clipboard transfer or a full VM r
 The recovery copies share the Mac's storage. Only the development VM ran.
 No distribution work started.
 
+## Checkpoint and second run
+
+UTM created the stopped Glacier OS phase7 copy at b219360.
+The Mac stores its separate identifier in .local/evidence/phase7.clone.
+The Phase 6 copy stayed stopped. Only Glacier OS Development restarted.
+The guest booted in 6.637 seconds. The panel query succeeded after 5.642 seconds.
+SSH, the login screen, the test session and the normal login configuration passed verification.
+The second full run passed all 15 desktop launches, profile recovery and the application tests.
+The clean idle period measured 0.09% CPU over ten seconds and 873.0 MiB of RAM.
+The filter median was 7.17 ms. PowerDevil registered the test request after 5.18 seconds.
+The dock opened System Preferences. Entering energy in the search field left only Energy Saver enabled.
+
+**Open performance issue.** Dolphin registered in 985 ms at the median after the restart.
+The [Phase 2 baseline](phase-2-review.md) was 253 ms.
+The five Overview activations took 305–376 ms. Phase 2 took 64–144 ms.
+A repeat with QT_STYLE_OVERRIDE=Fusion gave a Dolphin median of 884 ms.
+QT_STYLE_OVERRIDE=GlacierAqua gave 1,046 ms. Both used three trials in the same session.
+The difference between styles accounts for only part of the observed delay.
+The measurements include D-Bus polling overhead. They do not isolate the cause.
+The post-restart evidence files are phase7-clean-idle.log, phase7-restart.log, phase7-control.log and phase7-search.png.
+Phase 7 stops here for review.
+
 ## Manual check (one minute)
 
 1. Open System Preferences from the dock.
@@ -105,7 +127,7 @@ The median time to KWin window registration was 435 ms. Times include launcher a
 
 I clicked System Preferences in the dock and opened Energy Saver and Accessibility.
 Power Management displayed the ten-minute and one-minute settings.
-The final temporary inhibition took 5.48 seconds to activate. The test confirmed release.
+The first complete run of the temporary inhibition test took 5.48 seconds to activate. The test confirmed release.
 The Aqua gallery produced 13 captures at each of 100%, 150% and 200% application scale.
 All three CTest groups and the earlier application suite passed.
 The tests used local browser pages, simulated mail servers and synthetic media.
