@@ -72,6 +72,22 @@ public:
         accelerator("Desktop","F11",[this]{effect("Show Desktop");});
     }
 public slots:
+    void About(){
+        auto dialog = new QMessageBox;
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setWindowTitle("About This Computer");
+        dialog->setText("<h2>Glacier OS</h2>");
+        dialog->setInformativeText(QSysInfo::prettyProductName() + "\nLinux " +
+            QSysInfo::kernelVersion() + "\n" + QSysInfo::currentCpuArchitecture() +
+            "  •  " + QString::number(QThread::idealThreadCount()) + " logical processors");
+        dialog->setIconPixmap(QIcon::fromTheme("glacier-gallery").pixmap(64));
+        dialog->show();
+    }
+    void Preferences(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-core",{"preferences"}); }
+    void DockSettings(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-core",{"preferences","dock"}); }
+    void Monitor(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-suite",{"monitor"}); }
+    void Terminal(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-terminal",QStringList{}); }
+    void Browser(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-suite",{"browser"}); }
     void Dashboard(){ toggle("dashboard"); }
     void Search(){ toggle("search"); }
     void Find(const QString &text){ toggle("search",text.left(128)); }

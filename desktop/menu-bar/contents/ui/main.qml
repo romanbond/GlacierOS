@@ -53,6 +53,7 @@ PlasmoidItem {
     Row {
         id: strip
         height: parent.height
+        SystemMenu { height: strip.height }
         Text {
             width: Math.min(200,implicitWidth+13)
             height: parent.height

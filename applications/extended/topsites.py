@@ -46,12 +46,38 @@ def drawing(name):
         return "".join(rect(x, y + i * 7, w - (i * 37 % (w // 3)), 3, "#b5bac0") for i in range(n))
 
     def photo(x, y, w, h, i):
-        colors = ["#a1d1ed", "#fbbd7b", "#77989e", "#83b669", "#4d95cc", "#b7879b"]
-        return f"""<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 120 75" preserveAspectRatio="none">
-        <rect width="120" height="75" fill="{colors[i%6]}"/><circle cx="{17+i%5*15}" cy="20" r="11" fill="#ffeecc"/>
-        <path fill="#f7fcff" d="M0 54L35 17 65 46 93 14 120 51V75H0Z"/>
-        <path fill="{colors[(i+2)%6]}" d="M0 48L22 30 31 35 39 25 65 44 85 26 99 34 108 32 120 42V75H0Z"/>
-        <path fill="#18303e" opacity=".75" d="M0 46Q73 77 120 40V75H0Z"/></svg>"""
+        # Distinct miniature landscapes for the local, unvisited page illustrations.
+        colors = [
+            ("#164973", "#ffcd82", "#425075"),
+            ("#b96a63", "#ffda83", "#582840"),
+            ("#10517c", "#b4edfa", "#134256"),
+            ("#253d5c", "#eeb792", "#324864"),
+            ("#222858", "#a65fa3", "#2b2142"),
+            ("#7a8da3", "#f6edc5", "#445a42"),
+        ]
+        sky, light, land = colors[i % 6]
+        key = f"scene{x}_{y}_{w}_{i}"
+        out = f"""<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 120 75" preserveAspectRatio="none">
+        <defs><linearGradient id="{key}" x2="0" y2="1"><stop stop-color="{sky}"/><stop offset=".69" stop-color="{light}"/><stop offset="1" stop-color="{sky}"/></linearGradient></defs>
+        <rect width="120" height="75" fill="url(#{key})"/>
+        <circle cx="{22+i%5*15}" cy="{27+i%3*4}" r="{5+i%4}" fill="#fff8dc"/>"""
+        if i % 3 == 1:
+            for j in range(18):
+                ht = 4 + (j * 23 + i * 19) % 29
+                out += rect(j * 7, 55 - ht, 8, ht, land)
+                for window in range(ht // 5):
+                    out += rect(j * 7 + 2, 57 - ht + window * 5, 2, 1, light)
+        else:
+            for k in range(3):
+                points = " ".join(
+                    f"{j*3},{42+7*k+(12-k*3)*math.sin(j*.25+i+k*3)+3*math.sin(j*1.71+k)}"
+                    for j in range(41)
+                )
+                out += f'<polygon fill="{land}" opacity="{.4+k*.25}" points="0,62 {points} 120,62"/>'
+        out += f'<rect y="55" width="120" height="22" fill="url(#{key})" opacity=".75"/>'
+        for k in range(20):
+            out += rect((k * 27 + i * 13) % 105, 56 + k % 17, 5 + k % 13, 0.45, light)
+        return out + "</svg>"
 
     art = rect(0, 0, 400, 260, "#fff")
     if name == "Apple":
@@ -153,7 +179,23 @@ def drawing(name):
         for i in range(8):
             art += rect(15 + 47 * i, 99, 32, 33, ["#df7549", "#569dc7", "#7c9871", "#9c7ba4"][i % 4], 6)
         for i in range(6):
-            art += photo(8 + i * 65, 153, 58, 76, i) + lines(8 + i * 65, 237, 2, 57)
+            art += rect(
+                10 + i * 65,
+                153,
+                55,
+                75,
+                ["#3f4756", "#963940", "#c8ad6c", "#284552", "#678653", "#cdb992"][i],
+                2,
+            )
+            art += label(
+                14 + i * 65,
+                178,
+                9,
+                ["HISTORY", "ART", "SCIENCE", "AUDIO", "BOOKS", "TEXTS"][i],
+                "white",
+                "serif",
+            )
+            art += lines(8 + i * 65, 237, 2, 57)
     elif name in ("Flickr", "YouTube"):
         art += rect(0, 0, 400, 32, "#262626" if name == "Flickr" else "#eee") + label(
             11, 23, 18, name, "#fff" if name == "Flickr" else "#c0201c"
@@ -191,14 +233,18 @@ PAGE = """<!doctype html><meta charset=utf-8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Top Sites</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;color:white;font:13px sans-serif;
-background:radial-gradient(ellipse 78% 85% at 50% 35%,#555e6c 0%,#343d4a 45%,#181d25 82%,#101319)}
-#wall{position:absolute;inset:6% 6% 15%;display:grid;gap:2.2vh 2vw;perspective:112vw;perspective-origin:50% 50%}
+*{box-sizing:border-box}body{margin:0;height:100vh;width:100vw;background-repeat:no-repeat;overflow:hidden;color:white;font:13px sans-serif;
+background:radial-gradient(ellipse 72% 80% at 50% 46%,#495262 0%,#2a323f 44%,#11151d 78%,#06080c)}
+#wall{position:absolute;inset:9% 5% 19%;display:grid;gap:2.8vh 1.7vw}
 article{min-width:0;min-height:0;position:relative;transform:var(--tilt);transition:transform .17s}
 article:hover,article:focus-within{z-index:10;transform:var(--tilt) scale(1.05)}
 a{display:block;height:100%;overflow:hidden;border:1px solid #a4adbb;background:white;
 box-shadow:0 2px 8px #000c,0 0 0 1px #12151b;position:relative}
-article.last a{-webkit-box-reflect:below 3px linear-gradient(transparent 55%,#0005)}
+.mirror{position:absolute;top:calc(100% + 4px);width:100%;height:100%;transform:scaleY(-1);
+pointer-events:none;mask-image:linear-gradient(transparent 54%,#0006);-webkit-mask-image:linear-gradient(transparent 54%,#0006)}
+.mirror svg{display:block;width:100%;height:100%}
+article.last{z-index:1}
+article.last:hover{z-index:10}
 a:after{content:'';position:absolute;inset:0;background:linear-gradient(156deg,#ffffff1f 0 38%,transparent 38.3%)}
 a:hover,a:focus{outline:2px solid #9acdfc}
 a>svg,img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
@@ -237,7 +283,16 @@ function draw(){
  wall.style.gridTemplateColumns='repeat('+cols+',1fr)';wall.style.gridTemplateRows='repeat('+rows+',1fr)';
  list.forEach((node,i)=>{
   const cell=node.cloneNode(true), t=(i%cols-(cols-1)/2)/((cols-1)/2);
-  cell.style.setProperty('--tilt','translateZ('+(t*t*6-4)+'vw) rotateY('+(-t*20)+'deg)');
+  // Software WebKit can omit 3D transforms. Project each row using affine 2D transforms.
+  const row=(Math.floor(i/cols)-(rows-1)/2)/((rows-1)/2);
+  const bend=8*t*t-3;
+  cell.style.setProperty('--tilt','translateY('+(bend*row)+'%) skewY('+(t*row*5.4)+'deg) scaleY('+(1+bend/100)+')');
+  if(i>=size-cols){
+   const reflection=document.createElement('div');
+   reflection.className='mirror';reflection.setAttribute('aria-hidden','true');
+   reflection.append(cell.querySelector('a').firstElementChild.cloneNode(true));
+   cell.prepend(reflection);
+  }
   cell.classList.toggle('last',i>=size-cols);
   cell.onmouseenter=cell.onfocusin=()=>caption.textContent=cell.lastElementChild.textContent;
   cell.onmouseleave=cell.onfocusout=()=>caption.textContent='';

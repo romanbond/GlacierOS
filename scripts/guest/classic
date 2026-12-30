@@ -8,6 +8,9 @@ mkdir -p "$state"
 for file in ~/.config/{plasmashellrc,plasma-org.kde.plasma.desktop-appletsrc} ~/.local/lib/glacier-suite/browser.py; do
     if [[ ! -f $state/${file##*/} ]]; then cp -p "$file" "$state/"; fi
 done
+install -m755 build/aqua/glacier-shell ~/.local/bin/glacier-shell.next
+mv ~/.local/bin/glacier-shell.next ~/.local/bin/glacier-shell
+systemctl --user restart glacier-shell
 scripts/guest/layout
 scripts/guest/refinement
 systemctl --user is-active plasma-plasmashell glacier-shell

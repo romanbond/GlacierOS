@@ -866,6 +866,7 @@ librhash1:arm64	1.4.5-1	arm64
 librist4:arm64	0.2.11+dfsg-1	arm64
 libroc0.4:arm64	0.4.0+dfsg-5	arm64
 librsvg2-2:arm64	2.60.0+dfsg-1+deb13u1	arm64
+librsvg2-common:arm64	2.60.0+dfsg-1+deb13u1	arm64
 librtmp1:arm64	2.4+20151223.gitfa8646d.1-2+b5	arm64
 librubberband2:arm64	3.3.0+dfsg-2+b3	arm64
 libsamplerate0:arm64	0.2.2-4+b2	arm64

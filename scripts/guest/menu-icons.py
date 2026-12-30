@@ -7,7 +7,11 @@ theme = Path.home() / ".local/share/icons/Glacier"
 status = theme / "scalable/status"
 status.mkdir(exist_ok=True, parents=True)
 copyfile("themes/icons/index.theme", theme / "index.theme")
-copyfile("themes/icons/menu/apple.svg", theme / "scalable/apps/glacier-apple.svg")
+copyfile("themes/icons/menu/launcher.svg", theme / "scalable/apps/glacier-launcher.svg")
+bar = Path.home() / ".local/share/plasma/plasmoids/org.glacier.menubar/contents/ui"
+apple = Path("themes/icons/menu/apple.svg").read_text()
+(bar / "apple.svg").write_text(apple)
+(bar / "apple-active.svg").write_text(apple.replace("#191919", "#ffffff"))
 copyfile(
     "themes/icons/menu/search.svg",
     Path.home() / ".local/share/plasma/plasmoids/org.glacier.spotlight/contents/ui/search.svg",
