@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=Glacier
+Comment=Original Glacier application and folder icons
+Inherits=breeze,hicolor
+Directories=scalable/apps,scalable/places
+
+[scalable/apps]
+Size=48
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Applications
+
+[scalable/places]
+Size=48
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Places

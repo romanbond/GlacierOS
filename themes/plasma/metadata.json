@@ -1,0 +1,9 @@
+{
+  "KPlugin": {
+    "Id":"glacier",
+    "Name":"Glacier Silver",
+    "Version":"0.1",
+    "Description":"Silver panels for Glacier OS"
+  },
+  "X-Plasma-API":"5.0"
+}

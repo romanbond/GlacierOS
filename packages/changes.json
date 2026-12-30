@@ -14,7 +14,8 @@
     ".local/",
     "Glacier OS Development",
     "Glacier OS phase1",
-    "Glacier OS phase2"
+    "Glacier OS phase2",
+    "Glacier OS phase3"
   ],
   "foundation": [
     "/etc/fstab",
@@ -47,5 +48,39 @@
     "target": "graphical.target",
     "autologin": false,
     "display": "Virtual-1 1920x1080@60 scale 1"
+  },
+  "aqua": {
+    "packages": "packages/aqua.lock.tsv",
+    "plugins": [
+      "/usr/lib/aarch64-linux-gnu/qt6/plugins/styles/glacieraqua.so",
+      "/usr/lib/aarch64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.glacier.frame.so"
+    ],
+    "account": "glacier",
+    "authentication": "console and sudo password updated, SSH public key only",
+    "guest_files": [
+      "/var/log/glacier-aqua.tsv",
+      "~/.local/bin/glacier-gallery",
+      "~/.local/share/applications/org.glacier.gallery.desktop",
+      "~/.local/share/plasma/desktoptheme/glacier/",
+      "~/.local/share/themes/Glacier/",
+      "~/.local/share/icons/Glacier/",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-gallery.svg",
+      "~/.local/share/wallpapers/Glacier-Nebula.png",
+      "~/.local/share/color-schemes/Glacier.colors",
+      "~/.local/state/glacier/before-aqua/",
+      "~/.config/kdeglobals",
+      "~/.config/kwinrc",
+      "~/.config/kcminputrc",
+      "~/.config/plasmarc",
+      "~/.config/plasmashellrc",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.config/gtk-3.0/settings.ini"
+    ],
+    "org.gnome.desktop.interface": [
+      "gtk-theme",
+      "icon-theme",
+      "cursor-theme",
+      "font-name"
+    ]
   }
 }

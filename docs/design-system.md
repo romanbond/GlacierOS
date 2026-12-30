@@ -1,4 +1,6 @@
-# Aqua implementation plan
+# Glacier Aqua design system
+
+See the [installed gallery and test record](phase-3-review.md).
 
 Use the [reference index](../assets/references/README.md) for the 10.6 era. Treat these dimensions as initial design targets.
 Use logical pixels. Begin with 13 px Noto Sans, a 4 px spacing unit, 8 px margins, a 22 px menu and 22 px controls.
@@ -24,4 +26,17 @@ Use original vector artwork with highlights, material detail and legible silhoue
 
 Show normal, hover, pressed, focused, selected and disabled states where applicable. Use a live resize test.
 Keep text sharp during resize. Animate minimize and restore to the actual task location.
-Require review before changing the Phase 2 baseline.
+## Current implementation
+
+Use 13 logical pixels for gallery text, 23 for the title bar and 24 for the menu panel.
+The regular button target is at least 76 × 23. Indicators use 14 × 14.
+The accent colors are #3695ef and #8393a6. The style uses gradients to show depth and direction.
+The toolbar uses a two-pixel texture interval. The original icons scale from 16 pixels to 256 pixels.
+The gallery includes 16, 32 and 56 pixel samples. The cursor theme is Breeze at size 24.
+KWin retains native resizing and minimization behavior. The frame draws its own shadow and three title controls.
+
+Link the CMake target aqua to reuse the style inside a Qt Widgets application. Include aqua.h and call
+`QApplication::setStyle(new Aqua)` after creating the application. Use `new Aqua(true)` for Graphite.
+The installed style plugin also accepts `-style GlacierAqua` and `-style GlacierGraphite`.
+Set the Boolean widget property `segment` on grouped QToolButtons or `search` on a QLineEdit.
+Use a QProgressBar range of 0 to 0 for busy progress. Set `paused` and call update() to control motion.

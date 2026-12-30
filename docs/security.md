@@ -46,3 +46,10 @@ Scripts under scripts/host use UTM or a pinned SSH key. Never override a changed
 3. Save the current ~/.config/plasmashellrc and ~/.config/plasma-org.kde.plasma.desktop-appletsrc files separately.
 4. Copy the two matching files from ~/.local/state/glacier into ~/.config after approval to replace them.
 5. Log back in and check the panels, application launch and SSH access.
+
+## Phase 3 credentials
+
+The owner changed the local password for glacier. The Mac keeps the current value in .local/console-password with mode 0600.
+The Phase 1 and Phase 2 copies still use the earlier password in .local/phase2-password.
+The new password also authorizes sudo. Use the development VM only on a trusted Mac.
+SSH still requires the dedicated private key. Do not put any password in a script, commit or screenshot.

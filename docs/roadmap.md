@@ -5,8 +5,8 @@
 | 0 Research | Host inventory, platform decision, upstream review, repository checks and local commit | Complete, e420ce0 |
 | 1 VM | Verified media, ARM boot, resources, private network, key login, development build, integration checks and stopped copy | 41b44b0. Boot, packages, SSH, build, share and stopped copy verified |
 | 2 Desktop | Plasma 6 login, menu and task panel, repeat setup, renderer and performance records, screenshots, recovery copy | [Baseline captured](phase-2-review.md). Manual integration checks open |
-| Review | User accepts desktop baseline | Waiting for owner review |
-| 3 Visual system | Shared controls, gallery, decorations, icons, GTK, scaling and accessibility checks | Deferred |
+| Review | User accepts desktop baseline | Owner authorized Phase 3 |
+| 3 Visual system | Shared controls, gallery, decorations, icons, GTK, scaling and accessibility checks | [Foundation and gallery verified](phase-3-review.md) |
 | 4 Interaction | Global menu, dock, overview, spaces, shortcuts, preview, local search and widgets | Deferred |
 | 5 Core applications | File manager, preferences, terminal, editor, calculator and preview workflows | Deferred |
 | 6 Other applications | Online tools, media, personal data, monitoring, disks and tested backup | Deferred |

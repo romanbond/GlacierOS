@@ -1,0 +1,91 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(id -un) == glacier && $(hostname) == glacier-dev ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/aqua; fi
+data=$HOME/.local/share
+backup=$HOME/.local/state/glacier/before-aqua
+plugins=/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/qt6/plugins
+test -s "$plugins/styles/glacieraqua.so"
+test -s "$plugins/org.kde.kdecoration3/org.glacier.frame.so"
+if [[ ! -f $backup/manifest ]]; then
+    mkdir -p "$backup/gtk-3.0"
+    for f in kdeglobals plasmarc kwinrc kcminputrc gtk-3.0/settings.ini plasma-org.kde.plasma.desktop-appletsrc plasmashellrc; do
+        if [[ -f $HOME/.config/$f ]]; then cp -p "$HOME/.config/$f" "$backup/$f"; fi
+    done
+    date -u > "$backup/manifest"
+fi
+mkdir -p "$HOME/.local/bin" "$data/applications" "$data/wallpapers" "$data/color-schemes"
+install -m755 build/aqua/glacier-gallery "$HOME/.local/bin/glacier-gallery.new"
+mv "$HOME/.local/bin/glacier-gallery.new" "$HOME/.local/bin/glacier-gallery"
+sed "s|^Exec=.*|Exec=$HOME/.local/bin/glacier-gallery|" applications/gallery/org.glacier.gallery.desktop > "$data/applications/org.glacier.gallery.desktop"
+install -m644 build/aqua/Nebula.png "$data/wallpapers/Glacier-Nebula.png"
+
+icons=$data/icons/Glacier
+mkdir -p "$icons"/scalable/{apps,places}
+install -m644 themes/icons/index.theme "$icons/"
+install -m644 themes/icons/{glacier-gallery,utilities-terminal,preferences-system}.svg "$icons/scalable/apps/"
+install -m644 themes/icons/folder.svg "$icons/scalable/apps/org.kde.dolphin.svg"
+for name in folder folder-documents folder-download folder-music folder-pictures folder-videos; do
+    install -m644 themes/icons/folder.svg "$icons/scalable/places/$name.svg"
+done
+install -Dm644 themes/icons/glacier-gallery.svg "$data/icons/hicolor/scalable/apps/glacier-gallery.svg"
+install -Dm644 themes/gtk/gtk.css "$data/themes/Glacier/gtk-3.0/gtk.css"
+theme=$data/plasma/desktoptheme/glacier
+mkdir -p "$theme"
+install -m644 themes/plasma/{plasmarc,metadata.json} "$theme/"
+for variant in widgets opaque/widgets solid/widgets translucent/widgets; do
+    install -Dm644 themes/plasma/panel-background.svg "$theme/$variant/panel-background.svg"
+done
+# Inherit unmodified color roles from Debian's installed Breeze Light palette.
+python3 - "$data/color-schemes/Glacier.colors" <<'PY'
+import configparser,sys
+config=configparser.ConfigParser(interpolation=None)
+config.optionxform=str
+config.read('/usr/share/color-schemes/BreezeLight.colors')
+for key in list(config['General']):
+    if key.startswith('Name['): del config['General'][key]
+config['General']['Name']='Glacier'
+config['General']['ColorScheme']='Glacier'
+for section in config.sections():
+    if section.startswith('Colors:'):
+        config[section]['DecorationFocus']='61,143,224'
+        config[section]['DecorationHover']='97,170,236'
+for section,background,foreground in [('Window','237,237,237','25,25,25'),('Selection','44,106,191','255,255,255'),('Button','230,230,230','23,23,23'),('View','255,255,255','22,22,22'),('Header','199,199,199','18,18,18')]:
+    config['Colors:'+section].update(BackgroundNormal=background,ForegroundNormal=foreground)
+config['Colors:View']['BackgroundAlternate']='235,243,255'
+with open(sys.argv[1],'w') as output: config.write(output,space_around_delimiters=False)
+PY
+plasma-apply-colorscheme Glacier
+plasma-apply-desktoptheme glacier
+plasma-apply-cursortheme breeze_cursors
+plasma-apply-wallpaperimage "$data/wallpapers/Glacier-Nebula.png"
+write() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }
+write kdeglobals KDE widgetStyle GlacierAqua
+write kdeglobals Icons Theme Glacier
+for key in font menuFont toolBarFont; do write kdeglobals General "$key" 'Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'; done
+write kcminputrc Mouse cursorTheme breeze_cursors
+write kcminputrc Mouse cursorSize 24
+mkdir -p "$HOME/.config/gtk-3.0"
+for pair in gtk-theme-name=Glacier gtk-icon-theme-name=Glacier gtk-cursor-theme-name=breeze_cursors 'gtk-font-name=Noto Sans 10'; do
+    write "$HOME/.config/gtk-3.0/settings.ini" Settings "${pair%=*}" "${pair#*=}"
+done
+# GTK Wayland reads GSettings when the desktop schema is present.
+for key in gtk-theme icon-theme cursor-theme font-name; do
+    if [[ ! -f $backup/$key ]]; then
+        gsettings get org.gnome.desktop.interface "$key" > "$backup/$key"
+    fi
+done
+gsettings set org.gnome.desktop.interface gtk-theme Glacier
+gsettings set org.gnome.desktop.interface icon-theme Glacier
+gsettings set org.gnome.desktop.interface cursor-theme breeze_cursors
+gsettings set org.gnome.desktop.interface font-name 'Noto Sans 10'
+write kwinrc org.kde.kdecoration2 library org.glacier.frame
+write kwinrc org.kde.kdecoration2 NoPlugin false
+write kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
+write kwinrc org.kde.kdecoration2 ButtonsOnRight ''
+kbuildsycoca6
+qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
+sleep 1
+qdbus6 org.kde.KWin /KWin supportInformation | grep -Fx 'Plugin: org.glacier.frame'
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'panels().forEach(p=>{if(p.location==="top")p.height=24;});'

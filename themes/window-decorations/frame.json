@@ -1,0 +1,4 @@
+{
+    "KPlugin":{"Id":"org.glacier.frame","Name":"Glacier Silver","Version":"0.1"},
+    "org.kde.kdecoration3":{"blur":false}
+}

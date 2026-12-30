@@ -1,0 +1,27 @@
+#!/bin/bash
+# Run from SSH after logging out of the graphical session.
+set -euo pipefail
+[[ $(id -un) == glacier && $(hostname) == glacier-dev ]]
+if pgrep -u glacier -x plasmashell >/dev/null; then
+    echo 'Log out of Plasma before restoring settings.' >&2
+    exit 1
+fi
+base=$HOME/.local/state/glacier
+before=$base/before-aqua
+test -s "$before/manifest"
+archive=$(mktemp -d "$base/appearance.XXXXXXXX")
+mkdir -p "$archive/gtk-3.0"
+for f in kdeglobals plasmarc kwinrc kcminputrc gtk-3.0/settings.ini plasma-org.kde.plasma.desktop-appletsrc plasmashellrc; do
+    file="$HOME/.config/$f"
+    if [[ -f $file ]]; then mv "$file" "$archive/$f"; fi
+    if [[ -f $before/$f ]]; then cp -p "$before/$f" "$file"; fi
+done
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+for key in gtk-theme icon-theme cursor-theme font-name; do
+    if [[ -s $before/$key ]]; then
+        gsettings get org.gnome.desktop.interface "$key" > "$archive/$key"
+        gsettings set org.gnome.desktop.interface "$key" "$(cat "$before/$key")"
+    fi
+done
+echo "Archived current settings in $archive"

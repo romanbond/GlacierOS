@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase2.clone
+scripts/host/push
+scripts/host/admin 'scripts/guest/packages aqua'
+scripts/host/ssh 'cd ~/GlacierOS && scripts/build/aqua'
+scripts/host/admin 'scripts/guest/aqua-plugins'
+scripts/host/ssh 'cd ~/GlacierOS && scripts/test/frame && scripts/guest/aqua && scripts/test/aqua'
+scripts/host/ssh 'cat /var/log/glacier-aqua.tsv' > .local/evidence/aqua.tsv

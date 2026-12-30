@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+mkdir -p build/frame-test
+export XDG_MENU_PREFIX=plasma-
+export XDG_CONFIG_HOME="$PWD/build/frame-test"
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.glacier.frame
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key NoPlugin false
+cat > build/frame-test/client <<'CLIENT'
+#!/bin/bash
+set -eu
+export QT_QPA_PLATFORM=wayland
+qdbus6 org.kde.KWin /KWin supportInformation > "$XDG_CONFIG_HOME/details"
+build/aqua/glacier-gallery --inspect "$XDG_CONFIG_HOME/images"
+CLIENT
+chmod +x build/frame-test/client
+timeout 25 dbus-run-session -- kwin_wayland --virtual --width 1280 --height 800 --exit-with-session "$PWD/build/frame-test/client"
+grep -Fx 'Plugin: org.glacier.frame' "$XDG_CONFIG_HOME/details"
+test -s "$XDG_CONFIG_HOME/images/9.png"

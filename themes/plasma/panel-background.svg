@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="48" viewBox="0 0 80 48">
+  <defs><linearGradient id="silver" x2="0" y2="1">
+    <stop stop-color="#fafafa"/><stop offset="0.49" stop-color="#e7e7e7"/><stop offset="1" stop-color="#bcbcbc"/>
+  </linearGradient></defs>
+  <rect id="topleft" x="0" y="0" width="2" height="1" fill="#ffffff"/>
+  <rect id="top" x="2" y="0" width="32" height="1" fill="#ffffff"/>
+  <rect id="topright" x="34" y="0" width="2" height="1" fill="#ffffff"/>
+  <rect id="left" x="0" y="1" width="2" height="28" fill="url(#silver)"/>
+  <rect id="center" x="2" y="1" width="32" height="28" fill="url(#silver)"/>
+  <rect id="right" x="34" y="1" width="2" height="28" fill="url(#silver)"/>
+  <rect id="bottomleft" x="0" y="29" width="2" height="1" fill="#838383"/>
+  <rect id="bottom" x="2" y="29" width="32" height="1" fill="#838383"/>
+  <rect id="bottomright" x="34" y="29" width="2" height="1" fill="#838383"/>
+  <rect id="hint-top-margin" x="40" y="0" width="1" height="1"/>
+  <rect id="hint-bottom-margin" x="42" y="0" width="1" height="1"/>
+  <rect id="hint-left-margin" x="44" y="0" width="4" height="1"/>
+  <rect id="hint-right-margin" x="50" y="0" width="4" height="1"/>
+</svg>

@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/aqua; fi
+qdbus6 org.kde.KWin /KWin supportInformation | grep -Fx 'Plugin: org.glacier.frame'
+test "$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle)" = GlacierAqua
+test "$(kreadconfig6 --file plasmarc --group Theme --key name)" = glacier
+test "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Glacier
+python3 - <<'PY'
+import ctypes as c
+gtk=c.CDLL("libgtk-3.so.0")
+gtk.gtk_init(None,None)
+gtk.gtk_settings_get_default.restype=c.c_void_p
+settings=gtk.gtk_settings_get_default()
+for key in (b"gtk-theme-name", b"gtk-icon-theme-name"):
+    value=c.c_char_p()
+    gtk.g_object_get(c.c_void_p(settings),key,c.byref(value),None)
+    assert value.value == b"Glacier", (key,value.value)
+print("GTK 3 theme and icon settings verified")
+PY
+for factor in 1 1.5 2; do
+    dir="$HOME/evidence/aqua-$factor"
+    QT_SCALE_FACTOR=$factor timeout 25 "$HOME/.local/bin/glacier-gallery" --inspect "$dir"
+    python3 - "$dir" "$factor" <<'PY'
+import sys, struct, pathlib
+directory=pathlib.Path(sys.argv[1])
+size=float(sys.argv[2])
+screens=[]
+for i in range(13):
+    data=(directory/f"{i}.png").read_bytes()
+    assert data[:4]==b"\x89PNG"
+    width,height=struct.unpack(">II",data[16:24])
+    assert width>=770*size and height>=440*size, (width,height,size)
+    screens.append(data)
+assert screens[0]!=screens[5] and screens[0]!=screens[10] and screens[0]!=screens[11]
+print("13 gallery captures at",size,"last size",width,height)
+PY
+done
+systemctl --user is-active plasma-plasmashell plasma-kwin_wayland
+systemctl is-active ssh

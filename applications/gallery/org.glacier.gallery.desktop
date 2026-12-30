@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Glacier Component Gallery
+Comment=Inspect Aqua and Graphite controls
+Exec=glacier-gallery
+Icon=glacier-gallery
+Categories=Development;Qt;
+Terminal=false
+StartupWMClass=org.glacier.gallery

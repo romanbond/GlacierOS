@@ -5,7 +5,7 @@ export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 while IFS= read -r setting; do
     case $setting in
-        DISPLAY=*|WAYLAND_DISPLAY=*|XAUTHORITY=*|XDG_CURRENT_DESKTOP=*|XDG_SESSION_TYPE=*|KDE_FULL_SESSION=*) export "$setting";;
+        DISPLAY=*|WAYLAND_DISPLAY=*|XAUTHORITY=*|XDG_MENU_PREFIX=*|XDG_CURRENT_DESKTOP=*|XDG_SESSION_TYPE=*|KDE_FULL_SESSION=*) export "$setting";;
     esac
 done < <(systemctl --user show-environment)
 : "${WAYLAND_DISPLAY:?Log into Plasma Wayland first}"

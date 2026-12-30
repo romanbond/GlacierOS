@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".49" stop-color="#d2d7db"/><stop offset=".5" stop-color="#a8afb6"/><stop offset="1" stop-color="#edf0f3"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#d4f7ff"/><stop offset=".45" stop-color="#62bcfb"/><stop offset=".5" stop-color="#1285e7"/><stop offset="1" stop-color="#7ae2ff"/></linearGradient>
+<radialGradient id="gem" cx=".50" cy=".84" r=".82"><stop stop-color="#7ffffe"/><stop offset=".47" stop-color="#149ffb"/><stop offset="1" stop-color="#133eae"/></radialGradient>
+<linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+</defs>
+<ellipse cx="32" cy="59" rx="23" ry="3.4" fill="#000" opacity=".19"/>
+<rect x="5" y="5" width="54" height="52" rx="6" fill="url(#metal)" stroke="#414954" stroke-width="2"/><rect x="10" y="10" width="44" height="42" rx="4" fill="#38424a"/>
+<path d="M32 12V23" transform="rotate(0 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(36 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(72 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(108 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(144 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(180 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(216 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(252 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(288 32 31)" stroke="#e8edf0" stroke-width="6"/><path d="M32 12V23" transform="rotate(324 32 31)" stroke="#e8edf0" stroke-width="6"/><circle cx="32" cy="31" r="15" fill="url(#metal)"/><circle cx="32" cy="31" r="8" stroke="#686f76" stroke-width="2" fill="url(#gem)"/>
+</svg>

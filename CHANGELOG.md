@@ -22,3 +22,11 @@ Added the global menu and a centered task panel. Corrected the panel order and a
 Disabled automatic login after testing. Verified repeat setup, acceleration, scaling, application menus and minimization.
 Saved original captures outside Git. Created and inspected the stopped Glacier OS phase2 copy.
 See [baseline results and open checks](docs/phase-2-review.md). Stop here for review.
+
+## Phase 3
+
+Added the native Glacier Aqua and Graphite styles, silver KWin frame, Plasma panel skin, GTK 3 settings,
+original application icons and generated wallpaper. Added the five-page gallery and automated scale captures.
+Fixed the guest session menu prefix and GTK settings after initial integration checks.
+Verified the guest password change, key-only SSH, restart, gallery and Phase 3 stopped copy.
+See the [Phase 3 review](docs/phase-3-review.md) for results and limits.
