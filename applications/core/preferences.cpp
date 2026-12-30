@@ -22,7 +22,7 @@ const QList<QPair<QString, QList<Pane>>> groups = {
       {"Trackpad", "touchpad", "input-touchpad"},
       {"Sound", "pulseaudio", "audio-volume-high"},
       {"Tablet", "tablet", "input-tablet"},
-      {"Energy Saver", "powerdevilprofilesconfig", "preferences-system-power-management"}}},
+      {"Energy Saver", "powerdevilprofilesconfig", "battery"}}},
     {"Internet & Applications",
      {{"Network", "networkmanagement", "network-wired"},
       {"Folders", "desktoppaths", "folder-remote"},
@@ -117,7 +117,7 @@ class Preferences final : public Window {
                 auto ico = QIcon::fromTheme(pane.image, icon("preferences-system"));
                 b->setIcon(ico);
                 b->setIconSize({47, 47});
-                b->setText(pane.name);
+                b->setText(QString(pane.name).replace("&", "&&"));
                 b->setAccessibleName(QString(pane.name).replace('\n', ' '));
                 b->setFocusPolicy(Qt::StrongFocus);
                 b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
@@ -126,7 +126,7 @@ class Preferences final : public Window {
                 panes << b;
                 grid->addWidget(b, 1, col++, Qt::AlignCenter);
                 connect(b, &QToolButton::clicked, this, [this, pane] { open(pane.key); });
-                action(view, pane.name.replace('\n', ' '), {}, [this, pane] { open(pane.key); });
+                action(view, QString(pane.name).replace("&", "&&").replace('\n', ' '), {}, [this, pane] { open(pane.key); });
             }
             for (int i = 0; i < 7; i++)
                 grid->setColumnStretch(i, 1);

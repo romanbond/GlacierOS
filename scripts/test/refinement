@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(id -un) == glacier && $(hostname) == glacier-dev ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/refinement; fi
+[[ $(qdbus6 org.freedesktop.ScreenSaver /ScreenSaver GetActive) == false ]]
+grep -Fxq 'User=' /etc/sddm.conf.d/90-glacier-test.conf
+grep -Fxq 'Relogin=false' /etc/sddm.conf.d/90-glacier-test.conf
+[[ $(stat -c %a ~/.ssh/authorized_keys) == 600 ]]
+for flag in nodev nosuid noexec; do findmnt -no OPTIONS /mnt/glacier | tr , '\n' | grep -Fx "$flag"; done
+for unit in upower sddm ssh; do systemctl is-active "$unit"; done
+systemctl --user is-active plasma-powerdevil
+[[ -z $(dpkg --audit) ]]
+dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | cmp - packages/refinement.lock.tsv
+for file in ~/.local/share/glacier-suite/{library.sqlite,cookies.sqlite,bookmarks.json}; do
+    [[ ! -e "$file" || $(stat -c %a "$file") == 600 ]]
+done
+python3 -Es tests/refinement.py
+python3 -Es tests/monitor-speed.py
+scripts/test/aqua
+scripts/test/extended
+python3 -Es tests/desktop-launch.py

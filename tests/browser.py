@@ -38,6 +38,8 @@ def wait(check):
 
 wait(lambda: view.get_title() == "Glacier Test")
 assert w.context.get_sandbox_enabled()
+assert w.address.get_accessible().get_name() == "Address"
+assert w.back.get_accessible().get_name() == "Back"
 w.bookmark()
 assert "Glacier Test" in BOOKS.read_text()
 
