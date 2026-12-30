@@ -127,9 +127,11 @@ class Browser(Gtk.ApplicationWindow):
         self.reload = self.button(top, "↻", "Reload or stop", self.refresh)
         self.button(top, "+", "Bookmark this page", self.bookmark)
         self.address = Gtk.Entry(placeholder_text="Address")
+        self.address.get_accessible().set_name("Address")
         self.address.connect("activate", lambda e: self.navigate(url_for(e.get_text())))
         top.pack_start(self.address, True, True, 3)
         query = Gtk.SearchEntry(name="query", placeholder_text="DuckDuckGo")
+        query.get_accessible().set_name("Search with DuckDuckGo")
         query.connect(
             "activate",
             lambda e: self.navigate(
@@ -210,6 +212,7 @@ class Browser(Gtk.ApplicationWindow):
 
     def button(self, box, label, tip, fn):
         b = Gtk.Button(label=label, tooltip_text=tip)
+        b.get_accessible().set_name(tip if len(label) <= 1 else label)
         b.connect("clicked", lambda b: fn())
         box.pack_start(b, False, False, 0)
         return b

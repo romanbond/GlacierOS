@@ -31,7 +31,10 @@ class Store:
 
     def __init__(self, group):
         self.group = group
-        self.db = sqlite3.connect(DATA / "library.sqlite")
+        path = DATA / "library.sqlite"
+        if not path.exists():
+            path.touch(mode=0o600, exist_ok=True)
+        self.db = sqlite3.connect(path)
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS records (category TEXT, id TEXT, value TEXT, PRIMARY KEY(category,id))"
         )
@@ -80,6 +83,7 @@ class Task(QThread):
 def table(headers):
     t = QTreeWidget()
     t.setHeaderLabels(headers)
+    t.setAccessibleName(", ".join(headers))
     t.setAlternatingRowColors(True)
     t.setRootIsDecorated(False)
     t.setUniformRowHeights(True)
@@ -92,6 +96,7 @@ def table(headers):
 def sidebar(groups):
     s = QListWidget()
     s.setStyleSheet(SIDEBAR)
+    s.setAccessibleName(", ".join(title for title, _ in groups))
     s.setMaximumWidth(205)
     s.setMinimumWidth(135)
     for title, rows in groups:
@@ -116,6 +121,7 @@ def form(parent, title, fields):
     widgets = {}
     for key, value in fields.items():
         widget = value if isinstance(value, QWidget) else QLineEdit(str(value))
+        widget.setAccessibleName(key)
         widgets[key] = widget
         layout.addRow(key, widget)
     buttons = QDialogButtonBox(
@@ -155,7 +161,10 @@ class Window(QMainWindow):
         self.bar.setContentsMargins(5, 4, 5, 4)
         self.menu = self.menuBar().addMenu("&File")
         self.view = self.menuBar().addMenu("&View")
-        self.menuBar().addMenu("&Window").addAction("Minimize", self.showMinimized)
+        window = self.menuBar().addMenu("&Window")
+        minimize = window.addAction("Minimize", self.showMinimized)
+        minimize.setShortcut(QKeySequence("Ctrl+M"))
+        window.addAction("Zoom", lambda: self.showNormal() if self.isMaximized() else self.showMaximized())
         self.close_action = QAction("Close Window", self)
         self.close_action.setShortcut(QKeySequence.StandardKey.Close)
         self.close_action.triggered.connect(self.close)
@@ -177,14 +186,16 @@ class Window(QMainWindow):
             self.menu.insertAction(self.close_action, a)
         b = QToolButton()
         b.setDefaultAction(a)
+        b.setAccessibleName(label)
+        b.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         b.setToolTip(label + ("  " + shortcut if shortcut else ""))
         if icon and QIcon.hasThemeIcon(icon):
             a.setIcon(QIcon.fromTheme(icon))
             b.setIconSize(QSize(17, 17))
-            b.setFixedSize(33, 25)
+            b.setFixedSize(33, 24)
         else:
             b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-            b.setFixedSize(max(32, b.fontMetrics().horizontalAdvance(label) + 18), 25)
+            b.setFixedSize(max(32, b.fontMetrics().horizontalAdvance(label) + 18), max(24, b.fontMetrics().height() + 6))
         b.setProperty("segment", True)
         self.bar.addWidget(b)
         return b

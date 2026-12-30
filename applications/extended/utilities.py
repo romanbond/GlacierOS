@@ -55,6 +55,7 @@ class ActivityMonitor(Window):
         self.button("Quit Process…", self.quit_process)
         self.button("Refresh", self.sample, "Ctrl+R")
         self.scope = QComboBox()
+        self.scope.setAccessibleName("Process scope")
         self.scope.addItems(["All Processes", "My Processes"])
         self.bar.addWidget(self.scope)
         self.filter = self.search(self.render)
@@ -89,6 +90,18 @@ class ActivityMonitor(Window):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.sample)
         self.timer.start(2000)
+
+    def changeEvent(self, event):
+        from PyQt6.QtCore import QEvent
+
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and hasattr(self, "timer"):
+            if self.isMinimized():
+                self.timer.stop()
+            elif not self.timer.isActive():
+                self.last = None
+                self.sample()
+                self.timer.start()
 
     def switch(self, *_):
         self.plot.samples.clear()
@@ -169,11 +182,13 @@ class ActivityMonitor(Window):
         self.items.setUpdatesEnabled(False)
         self.items.setSortingEnabled(False)
         self.items.clear()
+        owner = psutil.Process().username() if self.scope.currentIndex() else None
+        key = self.filter.text().casefold()
         for row in self.samples:
             pid, name, cpu, threads, mem, user, created = row
-            if self.scope.currentIndex() and user != psutil.Process().username():
+            if owner is not None and user != owner:
                 continue
-            if self.filter.text().casefold() not in f"{name} {user} {pid}".casefold():
+            if key not in f"{name} {user} {pid}".casefold():
                 continue
             item = Sample(self.items, [str(pid), name, f"{cpu:.1f}", str(threads), size(mem), user])
             for i, value in enumerate(row[:6]):

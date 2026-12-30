@@ -47,6 +47,8 @@ class Window : public QMainWindow {
         if (!iconName.isEmpty())
             a->setIcon(icon(iconName));
         b->setDefaultAction(a);
+        b->setAccessibleName(a->text().remove('&'));
+        b->setFocusPolicy(Qt::StrongFocus);
         b->setProperty("segment", true);
         b->setToolTip(a->text().remove('&') + "  " + a->shortcut().toString());
         if (!iconName.isEmpty() && !icon(iconName).isNull())

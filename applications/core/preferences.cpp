@@ -21,7 +21,8 @@ const QList<QPair<QString, QList<Pane>>> groups = {
       {"Mouse", "mouse", "input-mouse"},
       {"Trackpad", "touchpad", "input-touchpad"},
       {"Sound", "pulseaudio", "audio-volume-high"},
-      {"Tablet", "tablet", "input-tablet"}}},
+      {"Tablet", "tablet", "input-tablet"},
+      {"Energy Saver", "powerdevilprofilesconfig", "preferences-system-power-management"}}},
     {"Internet & Applications",
      {{"Network", "networkmanagement", "network-wired"},
       {"Folders", "desktoppaths", "folder-remote"},
@@ -117,6 +118,8 @@ class Preferences final : public Window {
                 b->setIcon(ico);
                 b->setIconSize({47, 47});
                 b->setText(pane.name);
+                b->setAccessibleName(QString(pane.name).replace('\n', ' '));
+                b->setFocusPolicy(Qt::StrongFocus);
                 b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
                 b->setFixedSize(98, 87);
                 b->setObjectName(pane.key);

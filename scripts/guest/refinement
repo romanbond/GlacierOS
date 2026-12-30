@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(hostname) == glacier-dev && $(id -un) == glacier ]]
+umask 077
+# Do not change saved dock pins, file associations or open applications.
+dest=$HOME/.local/lib/glacier-suite
+test -x ~/.local/bin/glacier-suite
+for file in applications/extended/*.py; do
+    name=$dest/${file##*/}
+    install -m644 "$file" "$name.next"
+    mv "$name.next" "$name"
+done
+install -m755 build/aqua/glacier-core ~/.local/bin/glacier-core.next
+mv ~/.local/bin/glacier-core.next ~/.local/bin/glacier-core
+python3 scripts/guest/profile.py
