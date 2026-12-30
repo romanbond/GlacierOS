@@ -18,6 +18,10 @@ class Arithmetic {
         if(take('(')) {auto v=sum();if(!take(')')) valid=false;return v;}
         int begin=pos;
         while(pos<input.size() && (input[pos].isDigit() || input[pos]=='.')) ++pos;
+        if(take('e') || take('E')) {
+            if(!take('-'))take('+');
+            while(pos<input.size() && input[pos].isDigit())++pos;
+        }
         bool ok=false;
         auto v=input.mid(begin,pos-begin).toDouble(&ok);
         if(!ok) valid=false;

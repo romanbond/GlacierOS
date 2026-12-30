@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".49" stop-color="#d2d7db"/><stop offset=".5" stop-color="#a8afb6"/><stop offset="1" stop-color="#edf0f3"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#d4f7ff"/><stop offset=".45" stop-color="#62bcfb"/><stop offset=".5" stop-color="#1285e7"/><stop offset="1" stop-color="#7ae2ff"/></linearGradient>
+<radialGradient id="gem" cx=".50" cy=".84" r=".82"><stop stop-color="#7ffffe"/><stop offset=".47" stop-color="#149ffb"/><stop offset="1" stop-color="#133eae"/></radialGradient>
+<linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+</defs>
+<ellipse cx="32" cy="59" rx="23" ry="3.4" fill="#000" opacity=".19"/>
+<g transform="rotate(-9 32 30)">
+<rect x="10" y="5" width="42" height="52" rx="2" stroke="#697583" stroke-width="1.5" fill="#fffffc"/>
+<path d="M12 16h38M12 22h38M12 28h38M12 34h38M12 40h38M12 46h38" stroke="#9dc3d9"/>
+<path d="M19 7v48" stroke="#ec9692"/>
+<path d="M22 16h18M22 22h24M22 28h21M22 34h14" stroke="#405069" stroke-width="2"/></g>
+<g transform="rotate(34 42 34)"><path d="M37 11h10v39l-5 10-5-10z" fill="#ffbd40" stroke="#77401b"/>
+<path d="M40 13v37" stroke="#fff488" stroke-width="3"/><path d="M37 47h10l-5 13z" fill="#f6d6ac"/>
+<path d="M40 55h4l-2 5z" fill="#181818"/><rect x="37" y="7" width="10" height="8" rx="2" fill="#f68473"/><rect x="37" y="13" width="10" height="6" fill="url(#metal)"/></g>
+</svg>

@@ -8,7 +8,7 @@
 | Review | User accepts desktop baseline | Owner authorized Phase 3 |
 | 3 Visual system | Shared controls, gallery, decorations, icons, GTK, scaling and accessibility checks | [Foundation and gallery verified](phase-3-review.md) |
 | 4 Interaction | Global menu, dock, overview, spaces, shortcuts, preview, local search and widgets | [Implemented in the development VM](phase-4-review.md) |
-| 5 Core applications | File manager, preferences, terminal, editor, calculator and preview workflows | Deferred |
+| 5 Core applications | File manager, preferences, terminal, editor, calculator and preview workflows | [Core applications installed and tested](phase-5-review.md) |
 | 6 Other applications | Online tools, media, personal data, monitoring, disks and tested backup | Deferred |
 | 7 Refinement | Security, power, speed, accessibility, compatibility, update and restore tests | Deferred |
 | 8 Distribution | License review, reproducible packages and clean installation on both architectures | Blocked until desktop maturity |

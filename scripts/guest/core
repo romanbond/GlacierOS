@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(hostname) == glacier-dev && $(id -un) == glacier ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/core; fi
+mkdir -p ~/.local/share/{applications,konsole} ~/{Documents,Downloads,Pictures,Music,Movies}
+for app in glacier-core glacier-shell; do
+    install -m755 "build/aqua/$app" "$HOME/.local/bin/$app.next"
+    mv "$HOME/.local/bin/$app.next" "$HOME/.local/bin/$app"
+done
+install -m755 applications/core/glacier-terminal ~/.local/bin/
+install -m644 applications/core/Glacier.{profile,colorscheme} ~/.local/share/konsole/
+trap 'systemctl --user start plasma-plasmashell' EXIT
+systemctl --user stop plasma-plasmashell
+python3 scripts/guest/core.py
+XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
+systemctl --user start plasma-plasmashell
+trap - EXIT
+systemctl --user restart glacier-shell
+sleep 3
+systemctl --user is-active glacier-shell plasma-plasmashell

@@ -35,7 +35,11 @@ void preview(QString path) {
 void openFile(const QString &path) {
     // Do not execute files from search or a stack.
     QFileInfo f(path);
-    if(f.isDir()) QProcess::startDetached("/usr/bin/dolphin",{path});
+    if(f.isDir()) {
+        const auto core=QDir::homePath()+"/.local/bin/glacier-core";
+        if(QFileInfo(core).isExecutable()) QProcess::startDetached(core,{"files",path});
+        else QProcess::startDetached("/usr/bin/dolphin",{path});
+    }
     else preview(path);
 }
 class Finder final : public QFrame {
@@ -151,7 +155,7 @@ QWidget *createStack(QWidget *overlay) {
     QObject::connect(list,&QListWidget::itemClicked,overlay,[overlay](auto item){auto path=item->data(Qt::UserRole).toString();overlay->hide();openFile(path);});
     if(list->count()) v->addWidget(list);
     else { auto empty=new QLabel("No downloads"); empty->setAlignment(Qt::AlignCenter);v->addWidget(empty);list->deleteLater(); }
-    auto button=new QPushButton("Open in Dolphin");v->addWidget(button,0,Qt::AlignCenter);
+    auto button=new QPushButton("Open Downloads");v->addWidget(button,0,Qt::AlignCenter);
     QObject::connect(button,&QPushButton::clicked,overlay,[overlay,path]{overlay->hide();openFile(path);});
     frame->resize(490,100+qBound(1,(list->count()+3)/4,3)*86);
     frame->move(qMin(overlay->width()/2-100,overlay->width()-frame->width()-8),overlay->height()-frame->height()-84);

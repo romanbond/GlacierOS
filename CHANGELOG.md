@@ -38,3 +38,10 @@ Connected KWin window selection, four Spaces and desktop shortcuts to a Qt overl
 Implemented local search, the Downloads stack, Dashboard and a separate Quick Look process.
 The Glacier Qt style connects the Dolphin file selection to Space.
 The [review](docs/phase-4-review.md) records interaction tests, supported formats and limits.
+
+## Phase 5
+
+Added Files, System Preferences, Text Editor, Calculator and Preview to the shared Qt application build.
+Integrated a Konsole profile and a Terminal launcher. Registered the six applications in Plasma and the dock.
+Connected folder results and Downloads to Files. Added scientific notation to the shared arithmetic parser.
+The [review](docs/phase-5-review.md) records supported formats, session tests and limitations.

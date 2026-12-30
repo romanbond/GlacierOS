@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/core; fi
+export GLACIER_CAPTURES="$HOME/evidence/core"
+mkdir -p "$GLACIER_CAPTURES"
+scripts/test/interaction
+python3 - <<'PY'
+import configparser
+from pathlib import Path
+import tempfile, subprocess
+
+home = Path.home()
+apps = home / ".local/share/applications"
+for key in ("files", "viewer", "editor", "calculator", "preferences", "terminal"):
+    name = "org.kde.konsole" if key == "terminal" else "org.glacier." + key
+    config = configparser.RawConfigParser()
+    config.read(apps / (name + ".desktop"))
+    entry = config["Desktop Entry"]
+    assert Path(entry["Exec"].split()[0]).is_file(), name
+    assert (home / ".local/share/icons/Glacier/scalable/apps" / (entry["Icon"]+".svg")).is_file(), name
+    print(entry["Name"], "launcher and icon present")
+for name in ("pdf", "text", "tape", "cover"):
+    assert (home / "evidence/core" / (name + ".png")).read_bytes()[:4] == bytes.fromhex("89504e47")
+with tempfile.TemporaryDirectory() as test:
+    # Verify the terminal child process and working directory without typing into a user's session.
+    subprocess.run([home / ".local/bin/glacier-terminal", "--workdir", test, "-e",
+                    "/usr/bin/touch", "terminal-test"], timeout=15, check=True)
+    assert Path(test, "terminal-test").is_file()
+print("Konsole working directory and child process passed")
+PY
+konsole --list-profiles 2>/dev/null | grep -Fx Glacier
+systemctl --user is-active plasma-plasmashell glacier-shell

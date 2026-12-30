@@ -79,7 +79,12 @@ public slots:
     void Expose(){effect("ExposeAll");}
     void Spaces(){effect("Grid View");}
     void Dismiss(){if(overlay) overlay->hide();}
-    void Downloads(){ QProcess::startDetached("/usr/bin/dolphin",{QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)}); }
+    void Downloads(){
+        auto dir=QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        auto core=QDir::homePath()+"/.local/bin/glacier-core";
+        if(QFileInfo(core).isExecutable())QProcess::startDetached(core,{"files",dir});
+        else QProcess::startDetached("/usr/bin/dolphin",{dir});
+    }
     void Trash(){ QProcess::startDetached("/usr/bin/dolphin",{"trash:/"}); }
 };
 

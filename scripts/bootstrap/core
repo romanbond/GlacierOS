@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase4.clone
+scripts/host/push
+scripts/host/ssh 'cd ~/GlacierOS && scripts/build/aqua && scripts/guest/core && scripts/test/core'

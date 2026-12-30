@@ -1,0 +1,21 @@
+#!/bin/bash
+# Short commands can exit before Konsole registers its window.
+for arg in "$@"; do
+    if [[ $arg == -e ]]; then exec /usr/bin/konsole --separate --profile Glacier "$@"; fi
+done
+# Only adjust the window created by this process. Retain the Konsole session controls.
+/usr/bin/konsole --separate --profile Glacier "$@" &
+pid=$!
+window=("org.kde.konsole-$pid" /konsole/MainWindow_1 org.kde.konsole.KXmlGuiWindow)
+sleep .4
+for attempt in {1..40}; do
+    if busctl --user get-property "${window[@]}" toolBars 2>/dev/null | grep -q mainToolBar; then
+        for bar in mainToolBar sessionToolbar; do
+            busctl --user call "${window[@]}" setToolBarVisible sb "$bar" false
+        done
+        break
+    fi
+    kill -0 "$pid" 2>/dev/null || break
+    sleep .1
+done
+wait "$pid"

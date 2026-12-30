@@ -125,5 +125,58 @@
       "F12": "Dashboard",
       "Meta+Space": "Search"
     }
+  },
+  "core": {
+    "packages": "packages/interaction.lock.tsv",
+    "additional_installed_packages": [],
+    "account": "glacier",
+    "guest_files": [
+      "~/.local/bin/glacier-core",
+      "~/.local/bin/glacier-terminal",
+      "~/.local/bin/glacier-shell",
+      "~/.local/share/konsole/Glacier.profile",
+      "~/.local/share/konsole/Glacier.colorscheme",
+      "~/.config/mimeapps.list",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.local/state/glacier/before-core/",
+      "~/Documents/",
+      "~/Downloads/",
+      "~/Pictures/",
+      "~/Music/",
+      "~/Movies/",
+      "~/.local/share/applications/org.glacier.files.desktop",
+      "~/.local/share/applications/org.glacier.editor.desktop",
+      "~/.local/share/applications/org.glacier.viewer.desktop",
+      "~/.local/share/applications/org.glacier.preferences.desktop",
+      "~/.local/share/applications/org.glacier.calculator.desktop",
+      "~/.local/share/applications/org.kde.konsole.desktop",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-files.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-editor.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-viewer.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-terminal.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-calculator.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-preferences.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-files.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-editor.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-viewer.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-terminal.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-calculator.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-preferences.svg"
+    ],
+    "default_handlers": {
+      "org.glacier.files": [
+        "inode/directory"
+      ],
+      "org.glacier.editor": [
+        "text/plain"
+      ],
+      "org.glacier.viewer": [
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "image/bmp",
+        "image/gif"
+      ]
+    }
   }
 }
