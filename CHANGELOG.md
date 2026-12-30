@@ -45,3 +45,10 @@ Added Files, System Preferences, Text Editor, Calculator and Preview to the shar
 Integrated a Konsole profile and a Terminal launcher. Registered the six applications in Plasma and the dock.
 Connected folder results and Downloads to Files. Added scientific notation to the shared arithmetic parser.
 The [review](docs/phase-5-review.md) records supported formats, session tests and limitations.
+
+## Phase 6
+
+Installed Browser, Mail, Calendar, Contacts, Music, Photos, Activity Monitor, Disk Utility and Backup.
+Added nine original icons and file associations. Preserved custom dock layouts.
+Verified isolated local records, browser navigation, media playback, volume inspection and a Borg restore.
+The [review](docs/phase-6-review.md) describes the limits of the tests.

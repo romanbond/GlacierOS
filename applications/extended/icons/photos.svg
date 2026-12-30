@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".49" stop-color="#d2d7db"/><stop offset=".5" stop-color="#a8afb6"/><stop offset="1" stop-color="#edf0f3"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#d4f7ff"/><stop offset=".45" stop-color="#62bcfb"/><stop offset=".5" stop-color="#1285e7"/><stop offset="1" stop-color="#7ae2ff"/></linearGradient>
+<radialGradient id="gem" cx=".50" cy=".84" r=".82"><stop stop-color="#7ffffe"/><stop offset=".47" stop-color="#149ffb"/><stop offset="1" stop-color="#133eae"/></radialGradient>
+<linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#fd7d65"/><stop offset="1" stop-color="#ae170e"/></linearGradient>
+<linearGradient id="hide" x2="0" y2="1"><stop stop-color="#e19e55"/><stop offset="1" stop-color="#874618"/></linearGradient>
+<radialGradient id="green" cx=".45" cy=".74" r=".8"><stop stop-color="#53e8af"/><stop offset="1" stop-color="#005344"/></radialGradient>
+</defs>
+<ellipse cx="32" cy="59" rx="23" ry="3.4" fill="#000" opacity=".19"/>
+<g transform="rotate(9 31 28)"><rect x="7" y="7" width="49" height="45" fill="white" stroke="#333"/><rect x="10" y="10" width="43" height="34" fill="url(#blue)"/><circle cx="20" cy="18" r="6" fill="#fff6be"/><path d="M10 40L29 20l9 8 6-5 9 9v12H10Z" fill="#489442"/></g>
+<rect x="18" y="33" width="40" height="23" rx="4" fill="url(#metal)" stroke="#383838"/><circle cx="38" cy="44" r="11" fill="#141a2c" stroke="#aaa" stroke-width="2"/><circle cx="38" cy="44" r="7" fill="url(#gem)"/><circle cx="35" cy="41" r="3" fill="#cdffff"/>
+</svg>

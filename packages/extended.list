@@ -1,0 +1,11 @@
+borgbackup
+gir1.2-gtk-3.0
+gir1.2-webkit2-4.1
+gnome-disk-utility
+python3-gi
+python3-icalendar
+python3-mutagen
+python3-psutil
+python3-pyqt6
+python3-pyqt6.qtmultimedia
+python3-vobject

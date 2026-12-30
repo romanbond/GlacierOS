@@ -178,5 +178,76 @@
         "image/gif"
       ]
     }
+  },
+  "extended": {
+    "account": "glacier",
+    "packages": "packages/extended.lock.tsv",
+    "guest_files": [
+      "/var/log/glacier-extended.tsv",
+      "~/.local/lib/glacier-suite/",
+      "~/.local/bin/glacier-suite",
+      "~/.local/bin/glacier-core",
+      "~/.local/share/glacier-suite/library.sqlite",
+      "~/.local/share/glacier-suite/bookmarks.json",
+      "~/.local/share/glacier-suite/cookies.sqlite",
+      "~/.local/state/glacier/before-extended/",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.config/mimeapps.list",
+      "~/.local/share/applications/org.glacier.browser.desktop",
+      "~/.local/share/applications/org.glacier.mail.desktop",
+      "~/.local/share/applications/org.glacier.calendar.desktop",
+      "~/.local/share/applications/org.glacier.contacts.desktop",
+      "~/.local/share/applications/org.glacier.music.desktop",
+      "~/.local/share/applications/org.glacier.photos.desktop",
+      "~/.local/share/applications/org.glacier.monitor.desktop",
+      "~/.local/share/applications/org.glacier.disks.desktop",
+      "~/.local/share/applications/org.glacier.backup.desktop",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-browser.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-mail.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-calendar.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-contacts.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-music.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-photos.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-monitor.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-disks.svg",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-backup.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-browser.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-mail.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-calendar.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-contacts.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-music.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-photos.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-monitor.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-disks.svg",
+      "~/.local/share/icons/hicolor/scalable/apps/glacier-backup.svg"
+    ],
+    "default_handlers": {
+      "org.glacier.browser": [
+        "x-scheme-handler/http",
+        "x-scheme-handler/https",
+        "text/html"
+      ],
+      "org.glacier.mail": [
+        "x-scheme-handler/mailto",
+        "message/rfc822"
+      ],
+      "org.glacier.calendar": [
+        "text/calendar"
+      ],
+      "org.glacier.contacts": [
+        "text/vcard",
+        "text/x-vcard"
+      ],
+      "org.glacier.music": [
+        "audio/mpeg",
+        "audio/flac",
+        "audio/x-wav",
+        "audio/ogg",
+        "audio/mp4",
+        "audio/x-opus+ogg"
+      ]
+    },
+    "backup_schedule": null,
+    "mail_account": null
   }
 }

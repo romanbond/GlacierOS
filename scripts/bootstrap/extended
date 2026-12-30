@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase5.clone
+scripts/host/push
+scripts/host/admin 'scripts/guest/packages extended'
+scripts/host/ssh 'cd ~/GlacierOS && scripts/build/aqua && scripts/guest/extended && scripts/test/extended'
+scripts/host/ssh 'cat /var/log/glacier-extended.tsv' > .local/evidence/extended.tsv

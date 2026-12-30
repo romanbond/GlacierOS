@@ -222,7 +222,13 @@ class Files final : public Window {
         if (!f.isFile())
             return;
         auto mime = QMimeDatabase().mimeTypeForFile(f).name();
-        if (mime == "application/pdf" || QImageReader(name).canRead())
+        const auto suite = bin("glacier-suite");
+        const QMap<QString, QString> handlers = {{"text/calendar", "calendar"}, {"text/vcard", "contacts"},
+                                                {"text/x-vcard", "contacts"}, {"text/html", "browser"},
+                                                {"message/rfc822", "mail"}};
+        if (QFileInfo(suite).isExecutable() && handlers.contains(mime))
+            QProcess::startDetached(suite, {handlers.value(mime), name});
+        else if (mime == "application/pdf" || QImageReader(name).canRead())
             launch("viewer", name);
         else if (mime.startsWith("text/") || mime == "application/json")
             launch("editor", name);

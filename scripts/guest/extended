@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(hostname) == glacier-dev && $(id -un) == glacier ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/extended; fi
+dest="$HOME/.local/lib/glacier-suite"
+mkdir -p "$dest/icons" ~/.local/bin
+install -m644 applications/extended/*.py "$dest/"
+install -m644 applications/extended/icons/*.svg "$dest/icons/"
+cat > ~/.local/bin/glacier-suite <<'SCRIPT'
+#!/bin/bash
+exec /usr/bin/python3 -E -s "$HOME/.local/lib/glacier-suite/main.py" "$@"
+SCRIPT
+chmod 755 ~/.local/bin/glacier-suite
+install -m755 build/aqua/glacier-core ~/.local/bin/glacier-core.next
+mv ~/.local/bin/glacier-core.next ~/.local/bin/glacier-core
+trap 'systemctl --user start plasma-plasmashell' EXIT
+systemctl --user stop plasma-plasmashell
+python3 scripts/guest/extended.py
+XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
+systemctl --user start plasma-plasmashell
+trap - EXIT
+sleep 3
+systemctl --user is-active plasma-plasmashell glacier-shell

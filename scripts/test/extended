@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/extended; fi
+scripts/test/core
+for app in browser mail calendar contacts music photos monitor disks backup; do
+    test -s "$HOME/.local/share/applications/org.glacier.$app.desktop"
+    test -s "$HOME/.local/share/icons/Glacier/scalable/apps/glacier-$app.svg"
+done
+timeout 90 /usr/bin/python3 -Es tests/extended.py "$HOME/evidence/extended"
+timeout 35 /usr/bin/python3 -Es tests/browser.py
