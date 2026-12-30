@@ -1,0 +1,14 @@
+#!/bin/bash
+# Transfer only the named PNGs to the pinned private VM. Never stage these files.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase7.clone
+src=mac-os-x-lion-icon-pack/png
+[[ -d $src ]] || { echo "Using bundled Glacier icons"; exit 0; }
+files=(FinderIcon Safari Mail iTunes Preview Edit Terminal Calculator ActivityMonitor
+       'Time Machine' PrefApp Dashboard DownloadsFolder TrashIcon)
+for file in "${files[@]}"; do
+    [[ -f "$src/$file.png" && ! -L "$src/$file.png" ]]
+done
+COPYFILE_DISABLE=1 tar -C "$src" -cf - "${files[@]/%/.png}" |
+    scripts/host/ssh 'set -e; umask 077; dir=~/.local/share/glacier-private/icons; mkdir -p "$dir"; tar -xf - --no-same-owner --no-same-permissions -C "$dir"'

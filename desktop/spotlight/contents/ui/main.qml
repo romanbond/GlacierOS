@@ -15,12 +15,11 @@ PlasmoidItem {
     Rectangle {
         anchors.fill: parent
         color: hit.pressed ? "#3474c7" : "transparent"
-        Rectangle {
-            x: 7; y: (parent.height - 14)/2; width: 11; height: 11; radius: 6
-            border.width: 2; border.color: hit.pressed ? "white" : "#242424"; color: "transparent"
-            Rectangle {
-                x: 8; y: 11; width: 8; height: 2; radius: 1; rotation: 45; color: parent.border.color
-            }
+        Image {
+            anchors.centerIn: parent
+            width: 17; height: 17
+            source: "search.svg"
+            sourceSize: Qt.size(34,34)
         }
         MouseArea { id: hit; anchors.fill: parent; onClicked: openSearch() }
     }

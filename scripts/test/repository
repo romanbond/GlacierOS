@@ -25,7 +25,7 @@ import json
 from pathlib import Path
 record = json.loads(Path("packages/changes.json").read_text())
 assert record["vm"]["ssh"].startswith("127.0.0.1:")
-for group in ("development", "desktop", "aqua", "interaction", "extended", "refinement"):
+for group in ("development", "desktop", "aqua", "interaction", "extended", "refinement", "classic"):
     requested = set(Path("packages", group + ".list").read_text().splitlines())
     rows = Path("packages", group + ".lock.tsv").read_text().splitlines()
     present = {row.split("\t")[0].split(":")[0] for row in rows}

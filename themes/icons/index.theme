@@ -2,7 +2,7 @@
 Name=Glacier
 Comment=Original Glacier application and folder icons
 Inherits=breeze,hicolor
-Directories=scalable/apps,scalable/places
+Directories=private/apps,scalable/apps,scalable/places,scalable/status
 
 [scalable/apps]
 Size=48
@@ -17,3 +17,17 @@ MinSize=16
 MaxSize=256
 Type=Scalable
 Context=Places
+
+[scalable/status]
+Size=22
+MinSize=12
+MaxSize=48
+Type=Scalable
+Context=Status
+
+[private/apps]
+Size=512
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(id -un) == glacier && $(hostname) == glacier-dev ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/classic; fi
+state=$HOME/.local/state/glacier/before-classic
+mkdir -p "$state"
+for file in ~/.config/{plasmashellrc,plasma-org.kde.plasma.desktop-appletsrc} ~/.local/lib/glacier-suite/browser.py; do
+    if [[ ! -f $state/${file##*/} ]]; then cp -p "$file" "$state/"; fi
+done
+scripts/guest/layout
+scripts/guest/refinement
+systemctl --user is-active plasma-plasmashell glacier-shell

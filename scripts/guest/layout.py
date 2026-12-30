@@ -75,8 +75,11 @@ def set_value(section,name,value):
 order = ["kickoff","menubar","appmenu","panelspacer","pager","systemtray","digitalclock","spotlight"]
 set_value(f"Containments][{bar}][General","AppletOrder",";".join(map(key,order)))
 set_value(f"Containments][{dock}][General","AppletOrder",key("dock"))
-set_value(f"Containments][{bar}][Applets][{key('kickoff')}][Configuration][General","icon",str(home/".local/share/icons/Glacier/scalable/apps/glacier-gallery.svg"))
-set_value(f"Containments][{bar}][Applets][{key('digitalclock')}][Configuration][Appearance","showDate","false")
+set_value(f"Containments][{bar}][Applets][{key('kickoff')}][Configuration][General","icon",str(home/".local/share/icons/Glacier/scalable/apps/glacier-apple.svg"))
+clock = f"Containments][{bar}][Applets][{key('digitalclock')}][Configuration][Appearance"
+for setting,value in {"showDate":"true","dateFormat":"custom","customDateFormat":"ddd",
+                      "dateDisplayFormat":"1","use24hFormat":"0"}.items():
+    set_value(clock,setting,value)
 group=f"PlasmaViews][Panel {dock}"
 panels[group]["floating"]="0"
 panels[group+"][Defaults"]["thickness"]="90"

@@ -1,3 +1,4 @@
+import "Artwork.js" as Art
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as K
@@ -71,7 +72,8 @@ PlasmoidItem {
                 required property var model
                 dock: root
                 label: model.AppName || model.display || "Application"
-                artwork: model.decoration || "application-x-executable"
+                readonly property string desktopId: String(model.AppId || launchUrl || "").replace(/^.*[:/]/,"").replace(/\.desktop$/,"")
+                artwork: Art.images[desktopId] || model.decoration || "application-x-executable"
                 running: model.IsWindow
                 minimized: model.IsMinimized
                 property var launchUrl: model.LauncherUrlWithoutIcon
@@ -172,7 +174,7 @@ PlasmoidItem {
             }
         }
         Tile {
-            dock:root; label:"Dashboard";artwork:Qt.resolvedUrl("dashboard.svg")
+            dock:root; label:"Dashboard";artwork:Art.images["org.glacier.dashboard"] || Qt.resolvedUrl("dashboard.svg")
             onActivated: { bounce();root.invoke("Dashboard") }
         }
         Item {
@@ -180,12 +182,12 @@ PlasmoidItem {
             Rectangle {anchors.bottom:parent.bottom; anchors.bottomMargin:9; x:7; width:2; height:48; color:"#9fc5cbd9"; rotation:-9}
         }
         Tile {
-            dock:root; label:"Downloads";artwork:Qt.resolvedUrl("stack.svg")
+            dock:root; label:"Downloads";artwork:Art.images["org.glacier.downloads"] || Qt.resolvedUrl("stack.svg")
             onActivated: root.invoke("Stack")
             onOptions: root.invoke("Downloads")
         }
         Tile {
-            dock:root; label:"Trash";artwork:Qt.resolvedUrl("trash.svg")
+            dock:root; label:"Trash";artwork:Art.images["org.glacier.trash"] || Qt.resolvedUrl("trash.svg")
             onActivated: root.invoke("Trash")
         }
     }
