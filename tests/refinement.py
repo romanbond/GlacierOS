@@ -22,10 +22,15 @@ def check_power():
     name = "org.freedesktop.PowerManagement.Inhibit"
     api = dbus.Interface(bus.get_object(service, "/" + name.replace(".", "/")), name)
     initial = api.HasInhibit()
+    assert not initial, "Use an idle test session without an existing sleep inhibitor"
     cookie = api.Inhibit("Glacier test", "Verify temporary idle inhibition")
     try:
-        time.sleep(1)
-        assert api.HasInhibit()
+        start = time.monotonic()
+        while not api.HasInhibit():
+            if time.monotonic() - start > 10:
+                raise TimeoutError("PowerDevil did not register the inhibition")
+            time.sleep(.2)
+        print("PowerDevil registered the request after", round(time.monotonic() - start, 2), "s")
     finally:
         api.UnInhibit(cookie)
     time.sleep(.5)

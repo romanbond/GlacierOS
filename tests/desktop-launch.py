@@ -82,7 +82,13 @@ def launch(app, root):
     assert entry.launch(files, context)
     wait(lambda: observer.pid)
     print(app, observer.resource, observer.elapsed, "ms to KWin window", flush=True)
-    wait(lambda: not observer.pid.exists() or (observer.pid / "stat").read_text().split(") ")[-1].startswith("Z"))
+    def exited():
+        try:
+            return (observer.pid / "stat").read_text().split(") ")[-1].startswith("Z")
+        except FileNotFoundError:
+            return True
+    wait(exited)
+    assert observer.resource == path.stem, (app, observer.resource)
     observer.token = ""
 
 

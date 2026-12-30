@@ -249,5 +249,34 @@
     },
     "backup_schedule": null,
     "mail_account": null
+  },
+  "refinement": {
+    "packages": "packages/refinement.lock.tsv",
+    "baseline": "packages/extended.lock.tsv",
+    "installer": "scripts/bootstrap/refinement",
+    "policy": "scripts/guest/refinement-system",
+    "guest_files": [
+      "/etc/ssh/sshd_config.d/01-glacier-forwarding.conf",
+      "/var/lib/glacier/",
+      "/var/log/glacier-update.tsv",
+      "/var/log/glacier-refinement.tsv",
+      "~/.config/powerdevilrc",
+      "~/.local/bin/glacier-core",
+      "~/.local/lib/glacier-suite/*.py",
+      "~/.local/share/glacier-suite/library.sqlite",
+      "~/.local/share/glacier-suite/cookies.sqlite",
+      "~/.local/share/glacier-suite/bookmarks.json (if present)"
+    ],
+    "update": "scripts/guest/update",
+    "kernel": "6.12.123+deb13-arm64",
+    "previous_kernel": "6.12.122+deb13-arm64",
+    "profile": "AC",
+    "idle_display_off_seconds": 600,
+    "locked_display_off_seconds": 60,
+    "auto_suspend": false,
+    "ssh_forwarding": false,
+    "session_service": "plasma-powerdevil",
+    "system_service": "upower",
+    "tests": "scripts/test/refinement"
   }
 }
