@@ -1,12 +1,38 @@
 #!/bin/bash
+# Apply only the reviewed package operations. Preserve the previous kernel.
 set -euo pipefail
 [[ $(hostname) == glacier-dev && $(id -u) == 0 ]]
-apt-get update --error-on=any
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+state=/var/lib/glacier
+install -d -m700 "$state"
+exec 9>"$state/update.lock"
+flock -n 9
+plan=$(mktemp "$state/plan.XXXXXX")
+trap 'unlink "$plan"' EXIT
+upgrade=(apt-get --with-new-pkgs --no-remove upgrade)
+simulate() {
+    "${upgrade[@]}" -s | tee "$plan"
+    sed -i -n -E '/^(Inst|Conf|Remv) /p' "$plan"
+}
+inventory() {
+    dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n'
+}
 case ${1:-preview} in
-    preview) apt-get -s upgrade ;;
+    preview)
+        apt-get update --error-on=any
+        simulate
+        install -m600 "$plan" "$state/review"
+        ;;
     apply)
-        apt-get --no-remove -y upgrade
-        dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > /var/log/glacier-update.tsv
+        simulate
+        cmp -s "$plan" "$state/review" || { echo "Missing or changed plan. Run preview again." >&2; exit 1; }
+        apt-get check
+        [[ -s $plan ]] || { echo 'No pending changes'; exit 0; }
+        inventory > "$state/before-update.tsv"
+        "${upgrade[@]}" -y
+        apt-get check
+        [[ -z $(dpkg --audit) ]]
+        inventory > /var/log/glacier-update.tsv
         ;;
     *) exit 2 ;;
 esac

@@ -3,7 +3,7 @@ set -euo pipefail
 . /etc/os-release
 [[ $ID == debian && $VERSION_ID == 13 && $(dpkg --print-architecture) == arm64 ]]
 case $1 in
-    development|desktop|aqua|interaction|extended) ;;
+    development|desktop|aqua|interaction|extended|refinement) ;;
     *) exit 2 ;;
 esac
 export DEBIAN_FRONTEND=noninteractive

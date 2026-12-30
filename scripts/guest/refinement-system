@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+[[ $(hostname) == glacier-dev && $(id -u) == 0 ]]
+# The development connection uses remote commands and file transfer only.
+file=/etc/ssh/sshd_config.d/01-glacier-forwarding.conf
+if [[ ! -e $file ]]; then
+    printf 'DisableForwarding yes\n' > "$file"
+    if ! /usr/sbin/sshd -t || ! /usr/sbin/sshd -T | grep -Fx 'disableforwarding yes'; then
+        unlink "$file"
+        exit 1
+    fi
+    systemctl reload ssh
+fi
+/usr/sbin/sshd -t
+settings=$(/usr/sbin/sshd -T)
+for rule in 'disableforwarding yes' 'permitrootlogin no' 'passwordauthentication no' \
+            'kbdinteractiveauthentication no' 'pubkeyauthentication yes' 'allowusers glacier'; do
+    grep -Fx "$rule" <<< "$settings"
+done
