@@ -1,0 +1,16 @@
+# Acceptance record
+
+| Phase | Required evidence | Status |
+|---|---|---|
+| 0 Research | Host inventory, platform decision, upstream review, repository checks and local commit | Foundation prepared |
+| 1 VM | Verified media, ARM boot, resources, private network, key login, development build, integration checks and stopped copy | Pending guest tests |
+| 2 Desktop | Plasma 6 login, menu and task panel, repeat setup, renderer and performance records, screenshots, recovery copy | Pending Phase 1 |
+| Review | User accepts desktop baseline | Required before Phase 3 |
+| 3 Visual system | Shared controls, gallery, decorations, icons, GTK, scaling and accessibility checks | Deferred |
+| 4 Interaction | Global menu, dock, overview, spaces, shortcuts, preview, local search and widgets | Deferred |
+| 5 Core applications | File manager, preferences, terminal, editor, calculator and preview workflows | Deferred |
+| 6 Other applications | Online tools, media, personal data, monitoring, disks and tested backup | Deferred |
+| 7 Refinement | Security, power, speed, accessibility, compatibility, update and restore tests | Deferred |
+| 8 Distribution | License review, reproducible packages and clean installation on both architectures | Blocked until desktop maturity |
+
+Use [test procedures](../tests/README.md). Record failures separately from untested items.

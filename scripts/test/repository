@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+git diff --cached --check
+for sample in .local/media/disk.raw .local/id_ed25519 vm.utm/config.plist test.iso id_ed25519; do
+    git check-ignore -q "$sample"
+done
+python3 - <<'PY'
+import pathlib, re, subprocess
+paths = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+for name in filter(None, paths):
+    p = pathlib.Path(name)
+    assert not name.startswith('.local/') and p.stat().st_size < 1000000, name
+    assert b'BEGIN OPENSSH ' + b'PRIVATE KEY' not in p.read_bytes(), name
+    if p.suffix == '.md':
+        for link in re.findall(r'\]\(([^)]+)\)', p.read_text()):
+            if '://' not in link:
+                assert (p.parent / link.split('#')[0]).exists(), (name, link)
+    if p.read_bytes().startswith(b'#!/bin/bash'):
+        subprocess.run(['bash','-n',name], check=True)
+print('Repository checks passed')
+PY
