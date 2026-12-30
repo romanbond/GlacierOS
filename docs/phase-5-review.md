@@ -74,3 +74,52 @@ terminal-final.png, editor5.png, viewer-final.png and calculator-final.png. The 
 3. Press F4 to open Terminal.
 4. Enter `pwd` in Terminal.
 5. Confirm that the output is `/home/glacier/Documents`.
+
+## Restart and recovery
+
+The full installer passed at local commit 39b9b92. The installed package list matched the Phase 4 inventory.
+UTM created a separate stopped copy named Glacier OS phase5 at that revision.
+No restore test ran. The development VM restarted at the login screen.
+The initial SSH connection timed out during startup. The next connection succeeded.
+The guest reported 6.129 seconds for kernel and user space startup.
+The login test restored the normal login configuration and left automatic login off.
+The three CTest suites, six Quick Look cases and Terminal command check passed after restart.
+Konsole logged layout and thread cleanup warnings. The system and user service lists showed no failed units after login.
+The Files dock icon opened the home directory. F4 opened a Bash session in /home/glacier/Documents after selecting Documents.
+The Mac holds the post-login screenshot at .local/evidence/phase5.png.
+
+## Source inventory
+
+These paths start at the GlacierOS repository root.
+
+```text
+CHANGELOG.md
+CMakeLists.txt
+README.md
+applications/core/Glacier.colorscheme
+applications/core/Glacier.profile
+applications/core/calculator.cpp
+applications/core/editor.cpp
+applications/core/files.cpp
+applications/core/glacier-terminal
+applications/core/icons/glacier-calculator.svg
+applications/core/icons/glacier-editor.svg
+applications/core/icons/glacier-viewer.svg
+applications/core/main.cpp
+applications/core/preferences.cpp
+applications/core/viewer.cpp
+applications/core/window.h
+desktop/math.h
+desktop/shell.cpp
+desktop/spotlight/search.cpp
+docs/phase-5-review.md
+docs/roadmap.md
+packages/changes.json
+scripts/bootstrap/core
+scripts/guest/core
+scripts/guest/core.py
+scripts/recovery/checkpoint
+scripts/test/core
+tests/core.cpp
+tests/interaction.cpp
+```
