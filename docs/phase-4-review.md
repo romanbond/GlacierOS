@@ -93,3 +93,63 @@ The first thumbnail closed when the user clicked the dock. The Plasma tooltip no
 The live test captured the Quick Look thumbnail in hover6.png.
 UTM sent F8 and F9 to the guest. Both activated the expected KWin effects.
 Meta+Space opened the search field. The expression `7*6` returned 42 in keys4.png.
+
+## Recovery and restart
+
+UTM verified the stopped **Glacier OS phase4** copy of the development VM at e5fee36.
+The development VM started at the normal login screen. The first SSH attempt timed out during startup.
+The next connection succeeded. The guest reported 5.963 seconds for kernel and user space startup.
+The one-time Wayland login test completed with automatic login off afterwards.
+The system and the user session reported no failed services.
+The interaction suite passed again after login. The dock opened Dolphin and the global bar displayed its menus.
+The Mac holds the final captures in .local/evidence/phase4.png and .local/evidence/phase4-dolphin.png.
+The stopped copy has not undergone a restore test.
+
+## Source inventory
+
+The following paths start at the GlacierOS repository root.
+
+```text
+CHANGELOG.md
+CMakeLists.txt
+README.md
+desktop/dashboard/dashboard.cpp
+desktop/dock/contents/config/main.xml
+desktop/dock/contents/ui/Tile.qml
+desktop/dock/contents/ui/dashboard.svg
+desktop/dock/contents/ui/main.qml
+desktop/dock/contents/ui/stack.svg
+desktop/dock/contents/ui/trash.svg
+desktop/dock/metadata.json
+desktop/glacier-shell.service
+desktop/math.h
+desktop/menu-bar/contents/ui/main.qml
+desktop/menu-bar/metadata.json
+desktop/quicklook/dolphin.cpp
+desktop/quicklook/glacier-preview.desktop
+desktop/quicklook/preview.cpp
+desktop/shell.cpp
+desktop/spotlight/contents/ui/main.qml
+desktop/spotlight/metadata.json
+desktop/spotlight/search.cpp
+desktop/widgets.h
+docs/phase-4-review.md
+docs/roadmap.md
+packages/changes.json
+packages/interaction.list
+packages/interaction.lock.tsv
+scripts/bootstrap/aqua
+scripts/bootstrap/interaction
+scripts/build/aqua
+scripts/guest/interaction
+scripts/guest/layout
+scripts/guest/layout.py
+scripts/guest/packages
+scripts/guest/spaces
+scripts/recovery/checkpoint
+scripts/test/interaction
+scripts/test/repository
+tests/interaction.cpp
+tests/preview.py
+themes/qt/plugin.cpp
+```
