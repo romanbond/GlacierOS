@@ -10,5 +10,5 @@ files=(FinderIcon Safari Mail iTunes Preview Edit Terminal Calculator ActivityMo
 for file in "${files[@]}"; do
     [[ -f "$src/$file.png" && ! -L "$src/$file.png" ]]
 done
-COPYFILE_DISABLE=1 tar -C "$src" -cf - "${files[@]/%/.png}" |
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$src" -cf - "${files[@]/%/.png}" |
     scripts/host/ssh 'set -e; umask 077; dir=~/.local/share/glacier-private/icons; mkdir -p "$dir"; tar -xf - --no-same-owner --no-same-permissions -C "$dir"'

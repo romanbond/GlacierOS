@@ -5,7 +5,17 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gtk, Gdk, GLib, WebKit2, Gio
-import html
+import base64
+import io
+import topsites
+from gi.repository import GdkPixbuf
+
+try:
+    import cairo
+
+    gi.require_foreign("cairo")
+except (ImportError, ValueError):
+    cairo = None
 import json
 import os
 from pathlib import Path
@@ -15,35 +25,54 @@ ROOT = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "gl
 ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
 BOOKS = ROOT / "bookmarks.json"
 CSS = b"""
-#chrome {background-image:linear-gradient(#c9c9c9,#a7a7a7);border-bottom:1px solid #626262;padding:4px 7px;}
-#chrome button {padding:1px 8px;min-height:21px;border-radius:4px;border:1px solid #777;
-background-image:linear-gradient(#fafafa,#cacaca 50%,#bcbcbc 51%,#ededed);color:#181818}
-#chrome entry {background:white;border:1px solid #888;min-height:22px;padding:0 6px;}
-#query {border-radius:13px;}
-#marks {background:#c7c7c7;padding:1px 8px;border-bottom:1px solid #8a8a8a;}
-#marks button, tab button {border:none;background:none;box-shadow:none;padding:1px 7px;min-height:18px;font-size:12px;}
-notebook header {background:#999;padding:0;}
-notebook tab {background:#b4b4b4;border-right:1px solid #888;padding:1px 4px;min-height:22px;}
-notebook tab:checked {background-image:linear-gradient(#eee,#d5d5d5);}
+#chrome {background-image:linear-gradient(#bebebe,#a6a6a6);padding:3px 8px 4px;}
+#chrome button {padding:0 6px;min-height:20px;min-width:14px;border-radius:4px;border:1px solid #666;
+background-image:linear-gradient(#fafafa,#d4d4d4 47%,#c4c4c4 50%,#ebebeb);color:#222;box-shadow:0 1px #ddd;}
+#chrome button:active {background-image:linear-gradient(#8b8b8b,#c3c3c3);box-shadow:inset 0 1px 3px #444;}
+#chrome button:disabled {opacity:.58}
+#chrome button#back {border-radius:4px 0 0 4px;border-right:0}
+#chrome button#forward {border-radius:0 4px 4px 0}
+#chrome entry {background:white;color:#111;border:1px solid #6c6c6c;min-height:20px;padding:0 5px;
+font:13px sans-serif;box-shadow:inset 0 1px 2px #999,0 1px #d9d9d9;border-radius:4px;}
+#chrome entry:focus {border-color:#397abc;box-shadow:0 0 3px 2px #7cbdfc,inset 0 1px 2px #bebebe}
+#chrome entry#query {border-radius:13px;padding:0 9px;}
+#chrome entry image {color:#545454;}
+#marks {background-image:linear-gradient(#a6a6a6,#a2a2a2);padding:0 8px 2px;border-bottom:1px solid #595959;}
+#marks button, notebook button {border:0;background:none;box-shadow:none;min-height:18px;min-width:15px;
+border-radius:10px;padding:0 5px;color:#1c1c1c;font:bold 11px sans-serif;text-shadow:0 1px #d1d1d1;}
+#marks button:hover, notebook button:hover {background:#686868;color:white;text-shadow:0 -1px #333}
+notebook {border:0;padding:0}
+notebook header {background:linear-gradient(#858585,#a1a1a1);padding:0;margin:0;border-bottom:1px solid #494949;}
+notebook header tabs {padding:0;margin:0}
+notebook tab {background:linear-gradient(#8b8b8b,#b8b8b8);border:0;border-right:1px solid #696969;
+box-shadow:none;padding:1px 4px;min-height:21px;min-width:50px;margin:0;color:#222;font:12px sans-serif;}
+notebook tab:checked {background:linear-gradient(#aaa,#dedede);box-shadow:inset 1px 0 #cdcdcd;}
+notebook tab label {color:#111;text-shadow:0 1px #dedede;}
+notebook button {padding:0 2px;}
+#status {background-image:linear-gradient(#ccc,#a8a8a8);padding:1px 9px;font:11px sans-serif;color:#222;border-top:1px solid #646464;}
 """
-HOME = """<!doctype html><meta charset="utf-8"><title>Top Sites</title>
-<style>body{background:radial-gradient(ellipse at top,#4d5360,#171b23);color:white;
-font:14px sans-serif;text-align:center;min-height:98vh;margin:0}h1{font-size:23px;padding-top:40px;margin:0 0 32px}
-main{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 25px;margin:auto;width:88%;max-width:960px}
-a{color:white;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:6px}
-figure{margin:0 0 12px;height:125px;border-radius:7px;border:2px solid #bfc8d5;
-box-shadow:0 5px 12px #101218,inset 0 1px 1px white;display:flex;align-items:center;justify-content:center;
-font:bold 54px serif;background:linear-gradient(#fff6,#fff1 50%,#0001 51%,#fff2),var(--c)}
-figure:hover{border-color:#87caff}small{display:block;margin-top:38px;color:#bbc5d2}</style>
-<h1>Top Sites</h1><main>{cards}</main><small>Use the + button to add the current page to Bookmarks.</small>"""
-SITES = [
-    ("Debian", "https://www.debian.org/"),
-    ("KDE", "https://kde.org/"),
-    ("Wikipedia", "https://www.wikipedia.org/"),
-    ("WebKit", "https://webkit.org/"),
-    ("OpenStreetMap", "https://www.openstreetmap.org/"),
-    ("Internet Archive", "https://archive.org/"),
-]
+
+GLYPHS = {
+    "Back": '<path d="M3 8 12 2v12Z"/>',
+    "Forward": '<path d="M13 8 4 2v12Z"/>',
+    "Bookmark this page": '<path d="M7 1h2v6h6v2H9v6H7V9H1V7h6Z"/>',
+    "Top Sites": "".join(
+        f'<rect x="{1+x*5}" y="{1+y*5}" width="4" height="4" rx=".6"/>'
+        for x in range(3)
+        for y in range(3)
+    ),
+    "Show All Bookmarks": '<path fill-rule="evenodd" d="M0 2q4-1 8 1 4-2 8-1v12q-4-1-8 1-4-2-8-1Zm1.5 1.5v9q3-.5 5.7.8v-9q-2.5-1.5-5.7-.8zm13 0v9q-3-.5-5.7.8v-9q2.5-1.5 5.7-.8z"/>',
+}
+
+
+def glyph(name):
+    data = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#333">{GLYPHS[name]}</svg>'
+    )
+    loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
+    loader.write(data.encode())
+    loader.close()
+    return Gtk.Image.new_from_pixbuf(loader.get_pixbuf())
 
 
 def url_for(text):
@@ -60,7 +89,7 @@ def url_for(text):
 class Browser(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Browser")
-        self.set_default_size(1000, 680)
+        self.set_default_size(1090, 718)
         self.set_icon_name("glacier-browser")
         self.context = WebKit2.WebContext.get_default()
         self.context.set_sandbox_enabled(True)
@@ -75,84 +104,140 @@ class Browser(Gtk.ApplicationWindow):
         self.downloads = set()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.add(box)
-        menus = Gtk.MenuBar()
-        box.pack_start(menus, False, False, 0)
+        self.history = []
+        self.snapshots = {}
+        self.generation = 0
+        self.always_tabs = False
+        self.menus = Gtk.MenuBar()
+        box.pack_start(self.menus, False, False, 0)
+        self.commands = {}
         for name, items in [
             (
                 "File",
-                [("New Tab", self.tab), ("Open File…", self.open_file), ("Close Tab", self.close_tab)],
+                [
+                    ("NewTab", "New Tab", self.tab),
+                    ("OpenFile", "Open File…", self.open_file),
+                    ("CloseTab", "Close Tab", self.close_tab),
+                ],
             ),
             (
                 "Edit",
                 [
-                    ("Cut", lambda: self.edit("Cut")),
-                    ("Copy", lambda: self.edit("Copy")),
-                    ("Paste", lambda: self.edit("Paste")),
-                    ("Find…", self.find),
+                    ("Cut", "Cut", lambda: self.edit("Cut")),
+                    ("Copy", "Copy", lambda: self.edit("Copy")),
+                    ("Paste", "Paste", lambda: self.edit("Paste")),
+                    ("Find", "Find…", self.find),
                 ],
             ),
             (
                 "View",
                 [
-                    ("Reload", self.refresh),
-                    ("Zoom In", lambda: self.zoom(0.1)),
-                    ("Zoom Out", lambda: self.zoom(-0.1)),
-                    ("Actual Size", lambda: self.current().set_zoom_level(1)),
+                    ("Reload", "Reload", self.refresh),
+                    ("ZoomIn", "Zoom In", lambda: self.zoom(0.1)),
+                    ("ZoomOut", "Zoom Out", lambda: self.zoom(-0.1)),
+                    ("ActualSize", "Actual Size", lambda: self.current().set_zoom_level(1)),
+                    ("ToggleTabs", "Toggle Tab Bar", self.toggle_tabs),
                 ],
             ),
             (
                 "History",
                 [
-                    ("Back", lambda: self.current().go_back()),
-                    ("Forward", lambda: self.current().go_forward()),
-                    ("Top Sites", lambda: self.navigate("")),
+                    ("Back", "Back", lambda: self.current().go_back()),
+                    ("Forward", "Forward", lambda: self.current().go_forward()),
+                    ("TopSites", "Show Top Sites", lambda: self.navigate("")),
+                    ("History", "Show All History", lambda: self.library(False)),
+                    ("ClearHistory", "Clear History…", self.clear_history),
                 ],
             ),
-            ("Bookmarks", [("Add or Remove Bookmark", self.bookmark)]),
+            (
+                "Bookmarks",
+                [
+                    ("Bookmarks", "Show All Bookmarks", lambda: self.library(True)),
+                    ("Bookmark", "Add or Remove Bookmark", self.bookmark),
+                ],
+            ),
+            (
+                "Window",
+                [
+                    ("Minimize", "Minimize", self.iconify),
+                    (
+                        "Zoom",
+                        "Zoom",
+                        lambda: self.unmaximize() if self.is_maximized() else self.maximize(),
+                    ),
+                    ("Next", "Next Tab", lambda: self.cycle(1)),
+                    ("Previous", "Previous Tab", lambda: self.cycle(-1)),
+                ],
+            ),
+            ("Help", [("Help", "Browser Help", self.help_dialog)]),
         ]:
             parent = Gtk.MenuItem(label=name)
-            menus.append(parent)
+            self.menus.append(parent)
             submenu = Gtk.Menu()
             parent.set_submenu(submenu)
-            for label, fn in items:
+            for code, label, fn in items:
                 item = Gtk.MenuItem(label=label)
                 item.connect("activate", lambda _, cb=fn: cb())
                 submenu.append(item)
+                self.commands[code] = fn
             if name == "Bookmarks":
                 self.saved = submenu
-        top = Gtk.Box(spacing=4, name="chrome")
+        top = Gtk.Box(spacing=8, name="chrome")
         box.pack_start(top, False, False, 0)
-        self.back = self.button(top, "◀", "Back", lambda: self.current().go_back())
-        self.forward = self.button(top, "▶", "Forward", lambda: self.current().go_forward())
-        self.reload = self.button(top, "↻", "Reload or stop", self.refresh)
-        self.button(top, "+", "Bookmark this page", self.bookmark)
-        self.address = Gtk.Entry(placeholder_text="Address")
+        nav = Gtk.Box()
+        top.pack_start(nav, False, False, 0)
+        self.back = self.button(nav, "", "Back", lambda: self.current().go_back())
+        self.back.set_name("back")
+        self.forward = self.button(nav, "", "Forward", lambda: self.current().go_forward())
+        self.forward.set_name("forward")
+        self.button(top, "", "Bookmark this page", self.bookmark)
+        self.address = Gtk.Entry(placeholder_text="Go to this address")
         self.address.get_accessible().set_name("Address")
         self.address.connect("activate", lambda e: self.navigate(url_for(e.get_text())))
-        top.pack_start(self.address, True, True, 3)
-        query = Gtk.SearchEntry(name="query", placeholder_text="DuckDuckGo")
-        query.get_accessible().set_name("Search with DuckDuckGo")
-        query.connect(
-            "activate",
-            lambda e: self.navigate(
-                "https://duckduckgo.com/?q=" + urllib.parse.quote_plus(e.get_text())
+        self.address.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY, "Reload or stop")
+        self.address.connect(
+            "icon-release",
+            lambda e, pos, ev: (
+                self.refresh() if pos == Gtk.EntryIconPosition.SECONDARY else self.bookmark()
             ),
         )
-        query.set_width_chars(18)
-        top.pack_start(query, False, False, 0)
-        self.button(top, "New Tab", "New Tab", lambda: self.tab())
+        top.pack_start(self.address, True, True, 0)
+        self.query = Gtk.SearchEntry(name="query", placeholder_text="DuckDuckGo")
+        self.query.get_accessible().set_name("Search with DuckDuckGo")
+        self.query.connect(
+            "activate",
+            lambda e: self.navigate("https://duckduckgo.com/?q=" + urllib.parse.quote_plus(e.get_text())),
+        )
+        self.query.set_width_chars(20)
+        top.pack_start(self.query, False, False, 0)
         self.marks = Gtk.Box(name="marks")
         box.pack_start(self.marks, False, False, 0)
         self.rebuild()
-        self.tabs = Gtk.Notebook(scrollable=True)
+        self.tabs = Gtk.Notebook(scrollable=True, show_border=False, show_tabs=False)
         self.tabs.connect("switch-page", lambda n, w, i: self.sync(w, True))
+        new = Gtk.Button(label="+", tooltip_text="New Tab")
+        new.get_accessible().set_name("New Tab")
+        new.connect("clicked", lambda _: self.tab())
+        self.tabs.set_action_widget(new, Gtk.PackType.END)
+        new.show()
         box.pack_start(self.tabs, True, True, 0)
-        self.status = Gtk.Label(xalign=0, margin_start=8)
-        box.pack_start(self.status, False, False, 1)
+        self.status = Gtk.Label(name="status", xalign=0, ellipsize=3)
+        self.status.set_no_show_all(True)
+        self.status.connect("notify::label", lambda s, p: s.set_visible(bool(s.get_text())))
+        box.pack_start(self.status, False, False, 0)
+        self.export_menu(app)
         shortcuts = Gtk.AccelGroup()
         self.add_accel_group(shortcuts)
         for combo, fn in [
             ("<Control>t", self.tab),
+            ("<Control>o", self.open_file),
+            ("<Control>k", lambda: (self.query.grab_focus(), self.query.select_region(0, -1))),
+            ("<Control>0", self.commands["ActualSize"]),
+            ("<Control>m", self.iconify),
+            ("<Control>h", self.commands["History"]),
+            ("<Control>Tab", self.commands["Next"]),
+            ("<Control><Shift>ISO_Left_Tab", self.commands["Previous"]),
+            ("F10", lambda: self.menus.set_visible(not self.menus.get_visible())),
             ("<Control>w", self.close_tab),
             ("<Control>l", self.focus_address),
             ("<Control>r", self.refresh),
@@ -165,6 +250,148 @@ class Browser(Gtk.ApplicationWindow):
         ]:
             key, mods = Gtk.accelerator_parse(combo)
             shortcuts.connect(key, mods, Gtk.AccelFlags.VISIBLE, lambda *a, f=fn: (f(), True)[1])
+
+    def export_menu(self, app):
+        # The active Plasma task selects a process-specific service. Never accept a URL or script here.
+        bus = app.get_dbus_connection()
+        if not bus:
+            return
+
+        def integrated():
+            self.menus.set_no_show_all(True)
+            self.menus.hide()
+
+        self.commands["Integrated"] = integrated
+        methods = "".join(f'<method name="{name}"/>' for name in self.commands)
+        spec = Gio.DBusNodeInfo.new_for_xml(
+            '<node><interface name="org.glacier.Browser">' + methods + "</interface></node>"
+        )
+
+        def invoke(connection, sender, path, interface, method, parameters, invocation):
+            invocation.return_value(None)
+            GLib.idle_add(lambda: (self.commands[method](), False)[1])
+
+        token = bus.register_object("/Menu", spec.interfaces[0], invoke, None, None)
+        owner = Gio.bus_own_name_on_connection(
+            bus, f"org.glacier.Browser.p{os.getpid()}", Gio.BusNameOwnerFlags.NONE, None, None
+        )
+        self.connect("destroy", lambda w: (bus.unregister_object(token), Gio.bus_unown_name(owner)))
+
+    def cycle(self, direction):
+        self.tabs.set_current_page((self.tabs.get_current_page() + direction) % self.tabs.get_n_pages())
+
+    def toggle_tabs(self):
+        self.always_tabs = not self.always_tabs
+        self.tabs.set_show_tabs(self.always_tabs or self.tabs.get_n_pages() > 1)
+
+    def help_dialog(self):
+        d = Gtk.MessageDialog(
+            transient_for=self, modal=True, buttons=Gtk.ButtonsType.CLOSE, text="Browser"
+        )
+        d.format_secondary_text(
+            "Ctrl+L   Address\nCtrl+K   Search\nCtrl+T   New tab\nCtrl+W   Close tab\nCtrl+D   Add or remove bookmark\nCtrl+H   History\nF10   Toggle local menus\n\nTop Sites uses local illustrations and session previews. Edit changes the grid size for this page."
+        )
+        d.run()
+        d.destroy()
+
+    def clear_history(self):
+        d = Gtk.MessageDialog(
+            transient_for=self,
+            modal=True,
+            buttons=Gtk.ButtonsType.CANCEL,
+            text="Clear this window’s history and previews?",
+        )
+        d.format_secondary_text("This keeps bookmarks, cookies and each tab’s Back and Forward list.")
+        d.add_button("Clear", Gtk.ResponseType.OK)
+        if d.run() == Gtk.ResponseType.OK:
+            self.generation += 1
+            self.history.clear()
+            self.snapshots.clear()
+            for i in range(self.tabs.get_n_pages()):
+                w = self.tabs.get_nth_page(i)
+                if w.get_uri() == "about:blank":
+                    w.load_html(topsites.page(self.books, [], {}), None)
+        d.destroy()
+
+    def library(self, bookmarks):
+        d = Gtk.Dialog(title="Bookmarks" if bookmarks else "History", transient_for=self, modal=True)
+        d.set_default_size(620, 400)
+        d.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Open", Gtk.ResponseType.OK)
+        field = Gtk.SearchEntry(
+            placeholder_text="Search Bookmarks" if bookmarks else "Search History", margin=8
+        )
+        box = d.get_content_area()
+        box.pack_start(field, False, False, 0)
+        scroll = Gtk.ScrolledWindow()
+        box.pack_start(scroll, True, True, 0)
+        data = Gtk.ListStore(str, str)
+        view = Gtk.TreeView(model=data)
+        for i, title in enumerate(["Title", "Address"]):
+            col = Gtk.TreeViewColumn(title, Gtk.CellRendererText(ellipsize=3), text=i)
+            col.set_expand(True)
+            col.set_min_width(180)
+            view.append_column(col)
+        scroll.add(view)
+
+        def search(*_):
+            data.clear()
+            for title, url in self.books if bookmarks else self.history:
+                if field.get_text().casefold() in (title + " " + url).casefold():
+                    data.append([title, url])
+            view.get_selection().select_path(0)
+
+        field.connect("changed", search)
+        field.connect("activate", lambda _: d.response(Gtk.ResponseType.OK))
+        view.connect("row-activated", lambda *_: d.response(Gtk.ResponseType.OK))
+        search()
+        d.show_all()
+        if d.run() == Gtk.ResponseType.OK:
+            model, row = view.get_selection().get_selected()
+            if row is not None:
+                self.navigate(model[row][1])
+        d.destroy()
+
+    def remember(self, view, event):
+        if event != WebKit2.LoadEvent.FINISHED:
+            return
+        uri = view.get_uri() or ""
+        if not uri.startswith(("http://", "https://", "file:///")) or (
+            uri.startswith("https://") and view.get_tls_info()[2]
+        ):
+            return
+        self.history = [(view.get_title() or uri, uri)] + [row for row in self.history if row[1] != uri][
+            :99
+        ]
+        if not cairo or self.current() != view or not view.get_mapped():
+            return
+        generation = self.generation
+
+        def received(w, result):
+            try:
+                surface = w.get_snapshot_finish(result)
+                if (
+                    generation != self.generation
+                    or w.get_uri() != uri
+                    or not surface
+                    or not surface.get_width()
+                ):
+                    return
+                thumb = cairo.ImageSurface(cairo.FORMAT_RGB24, 400, 260)
+                ctx = cairo.Context(thumb)
+                scale = max(400 / surface.get_width(), 260 / surface.get_height())
+                ctx.scale(scale, scale)
+                ctx.set_source_surface(surface, 0, 0)
+                ctx.paint()
+                stream = io.BytesIO()
+                thumb.write_to_png(stream)
+                self.snapshots.pop(uri, None)
+                self.snapshots[uri] = base64.b64encode(stream.getvalue()).decode("ascii")
+                if len(self.snapshots) > 20:
+                    del self.snapshots[next(iter(self.snapshots))]
+            except GLib.Error:
+                pass
+
+        view.get_snapshot(WebKit2.SnapshotRegion.VISIBLE, WebKit2.SnapshotOptions.NONE, None, received)
 
     def open_file(self):
         dialog = Gtk.FileChooserDialog(
@@ -212,6 +439,9 @@ class Browser(Gtk.ApplicationWindow):
 
     def button(self, box, label, tip, fn):
         b = Gtk.Button(label=label, tooltip_text=tip)
+        if tip in GLYPHS:
+            b.set_image(glyph(tip))
+            b.set_always_show_image(True)
         b.get_accessible().set_name(tip if len(label) <= 1 else label)
         b.connect("clicked", lambda b: fn())
         box.pack_start(b, False, False, 0)
@@ -220,8 +450,13 @@ class Browser(Gtk.ApplicationWindow):
     def rebuild(self):
         for child in self.marks.get_children():
             self.marks.remove(child)
-        self.button(self.marks, "▦  Top Sites", "Top Sites", lambda: self.navigate(""))
-        for child in self.saved.get_children()[1:]:
+        self.button(self.marks, "", "Show All Bookmarks", lambda: self.library(True))
+        self.button(self.marks, "", "Top Sites", lambda: self.navigate(""))
+        for i in (0, 1, 3, 5):
+            name, url = topsites.SITES[i]
+            self.button(self.marks, name, url, lambda u=url: self.navigate(u))
+        self.button(self.marks, "History ▾", "Show All History", lambda: self.library(False))
+        for child in self.saved.get_children()[2:]:
             self.saved.remove(child)
         for name, url in self.books:
             item = Gtk.MenuItem(label=name[:65])
@@ -255,14 +490,17 @@ class Browser(Gtk.ApplicationWindow):
             uri = ""
         if force or not self.address.has_focus():
             self.address.set_text(uri)
-        self.address.set_progress_fraction(w.get_estimated_load_progress() if w.is_loading() else 0)
+        self.address.set_icon_from_icon_name(
+            Gtk.EntryIconPosition.SECONDARY,
+            "process-stop-symbolic" if w.is_loading() else "view-refresh-symbolic",
+        )
         self.back.set_sensitive(w.can_go_back())
         self.forward.set_sensitive(w.can_go_forward())
-        self.reload.set_label("×" if w.is_loading() else "↻")
-        self.set_title((w.get_title() or uri or "Top Sites")[:110] + " — Browser")
+
+        self.set_title((w.get_title() or uri or "Top Sites")[:110])
         self.address.set_icon_from_icon_name(
             Gtk.EntryIconPosition.PRIMARY,
-            "starred" if any(u == uri for n, u in self.books) else "text-html",
+            "starred" if any(u == uri for n, u in self.books) else "internet-web-browser",
         )
 
     def navigate(self, url):
@@ -270,14 +508,7 @@ class Browser(Gtk.ApplicationWindow):
         if url:
             w.load_uri(url)
         else:
-            colors = ["#a33158", "#176cb5", "#5c6674", "#3494ad", "#529145", "#ae7041"]
-            cards = "".join(
-                '<a href="{}"><figure style="--c:{}">{}</figure>{}</a>'.format(
-                    html.escape(u), c, html.escape(n[:1]), html.escape(n)
-                )
-                for (n, u), c in zip(self.books + SITES, colors)
-            )
-            w.load_html(HOME.replace("{cards}", cards), None)
+            w.load_html(topsites.page(self.books, self.history, self.snapshots), None)
         w.grab_focus()
         self.sync(w, True)
 
@@ -289,12 +520,15 @@ class Browser(Gtk.ApplicationWindow):
         )
         caption = Gtk.Box(spacing=5)
         title = Gtk.Label(label="New Tab", width_chars=19, ellipsize=3)
-        caption.pack_start(title, True, True, 0)
         self.button(caption, "×", "Close Tab", lambda: self.close_tab(w))
+        caption.pack_start(title, True, True, 0)
         caption.show_all()
         w.show()
         index = self.tabs.append_page(w, caption)
         self.tabs.set_tab_reorderable(w, True)
+        self.tabs.child_set_property(w, "tab-expand", True)
+        self.tabs.set_show_tabs(self.always_tabs or self.tabs.get_n_pages() > 1)
+        w.connect("load-changed", self.remember)
         self.tabs.set_current_page(index)
         w.connect("notify::title", lambda view, p: title.set_text(view.get_title() or "New Tab"))
         for k in ["title", "is-loading", "estimated-load-progress", "uri"]:
@@ -328,6 +562,7 @@ class Browser(Gtk.ApplicationWindow):
             self.close()
         else:
             self.tabs.remove_page(self.tabs.page_num(w or self.current()))
+            self.tabs.set_show_tabs(self.always_tabs or self.tabs.get_n_pages() > 1)
 
     def download(self, context, item):
         def choose(download, name):
