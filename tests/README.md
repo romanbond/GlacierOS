@@ -47,3 +47,10 @@ Use the same 1920 × 1080 virtual display and record the scaling setting.
 
 Run `scripts/host/ssh 'cd ~/GlacierOS && scripts/test/display'` on the test account with no private windows open.
 This sets the virtual display to 1920 × 1080, captures both scales in ~/evidence and returns to 100%.
+
+## Refinement
+
+Run [scripts/test/refinement](../scripts/test/refinement) in a clean development session.
+The [Phase 7 report](../docs/phase-7-review.md) lists the test conditions and results.
+The desktop test launches installed applications and closes only windows with its own process marker.
+Run the baseline and launch timing checks separately. Do not start a second application test during timing.

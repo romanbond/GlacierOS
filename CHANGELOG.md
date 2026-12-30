@@ -52,3 +52,10 @@ Installed Browser, Mail, Calendar, Contacts, Music, Photos, Activity Monitor, Di
 Added nine original icons and file associations. Preserved custom dock layouts.
 Verified isolated local records, browser navigation, media playback, volume inspection and a Borg restore.
 The [review](docs/phase-6-review.md) describes the limits of the tests.
+
+## Phase 7
+
+Added Energy Saver, keyboard access, private record permissions and SSH forwarding restrictions.
+Reduced filter work and stopped Activity Monitor sampling while minimized.
+Verified the Debian kernel update, desktop launchers and recovery of damaged synthetic settings.
+See the [measurements and test limits](docs/phase-7-review.md).

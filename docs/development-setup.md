@@ -43,7 +43,9 @@ This disables future automatic logins. Do not use this mode on a shared host.
 ## Maintenance
 
 Use `scripts/host/admin 'scripts/guest/update preview'` to check updates.
-Create a stopped clone with a unique suffix such as phase2-preupdate before applying the changes.
+Create a stopped clone with a unique suffix such as phase7-preupdate before applying the changes.
 Run `scripts/host/admin 'scripts/guest/update apply'` for upgrades without package removal.
 Review /var/log/glacier-update.tsv and repeat the desktop tests.
-No Glacier theme installer runs before the Phase 2 review.
+Review new dependencies, including kernel packages. Apply requires the saved preview to match.
+Restart after a kernel update. Verify the kernel with `uname -r` and check SSH access.
+Keep the previous kernel and recovery copy until the new desktop passes the tests.
