@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/spaces; fi
+manager=(qdbus6 org.kde.KWin /VirtualDesktopManager)
+iface=org.kde.KWin.VirtualDesktopManager
+count=$("${manager[@]}" "$iface.count")
+for ((i=count;i<4;i++)); do
+    "${manager[@]}" "$iface.createDesktop" "$i" "Space $((i+1))"
+done
+if [[ $count == 1 ]]; then
+    "${manager[@]}" "$iface.setDesktopName" "$("${manager[@]}" "$iface.current")" 'Space 1'
+fi
+"${manager[@]}" "$iface.rows" 2
+for entry in windowviewEnabled=true overviewEnabled=true magiclampEnabled=true squashEnabled=false slideEnabled=true; do
+    kwriteconfig6 --file kwinrc --group Plugins --key "${entry%=*}" "${entry#*=}"
+done
+kwriteconfig6 --file kwinrc --group Windows --key FocusPolicy ClickToFocus
+qdbus6 org.kde.KWin /KWin reconfigure
+sleep 1
+"${manager[@]}" "$iface.count"
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects | grep -E 'windowview|magiclamp|slide|overview'
+if [[ $(qdbus6 org.kde.KWin /Effects isEffectLoaded magiclamp) != true ]]; then
+    qdbus6 org.kde.KWin /Effects loadEffect magiclamp
+fi

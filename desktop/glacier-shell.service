@@ -1,0 +1,14 @@
+[Unit]
+Description=Glacier keyboard shortcuts and desktop overlays
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service
+
+[Service]
+Type=dbus
+BusName=org.glacier.Shell
+ExecStart=%h/.local/bin/glacier-shell
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=plasma-workspace.target

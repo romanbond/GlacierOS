@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/allfiles;inode/directory;
+X-KDE-Protocols=file
+Actions=GlacierPreview;
+X-KDE-Priority=TopLevel
+
+[Desktop Action GlacierPreview]
+Name=Quick Look
+Icon=document-preview
+Exec=glacier-preview %f

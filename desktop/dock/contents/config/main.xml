@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+ <kcfgfile name=""/>
+ <group name="General">
+  <entry name="pins" type="StringList">
+   <default>applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.glacier.gallery.desktop,applications:systemsettings.desktop</default>
+  </entry>
+  <entry name="magnify" type="Bool"><default>true</default></entry>
+  <entry name="bounce" type="Bool"><default>true</default></entry>
+ </group>
+</kcfg>

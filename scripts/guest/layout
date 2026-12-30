@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(id -un) == glacier && $(hostname) == glacier-dev ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/layout; fi
+state="$HOME/.local/state/glacier/before-interaction"
+mkdir -p "$state"
+for f in plasma-org.kde.plasma.desktop-appletsrc plasmashellrc kwinrc kglobalshortcutsrc; do
+    if [[ ! -f $state/$f ]]; then cp -p "$HOME/.config/$f" "$state/$f"; fi
+done
+for app in dock menu-bar spotlight; do
+    dest="$HOME/.local/share/plasma/plasmoids/org.glacier.${app/-/}"
+    mkdir -p "$dest"
+    cp -R "desktop/$app/contents" "desktop/$app/metadata.json" "$dest/"
+done
+trap 'systemctl --user start plasma-plasmashell.service' EXIT
+systemctl --user stop plasma-plasmashell.service
+python3 scripts/guest/layout.py
+systemctl --user start plasma-plasmashell.service
+trap - EXIT
+sleep 3
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'panels().forEach(p=>print(p.location+" "+p.widgets().map(w=>w.type).join(",")+"\n"))'

@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 [[ $(id -u) != 0 ]]
-cmake -S . -B build/aqua -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/aqua -G Ninja -DCMAKE_BUILD_TYPE=Release -DGLACIER_INTERACTION="${GLACIER_INTERACTION:-ON}"
 cmake --build build/aqua --parallel 6
 ctest --test-dir build/aqua --output-on-failure
 if [[ ! -e build/aqua/Nebula.png || build/aqua/glacier-sky -nt build/aqua/Nebula.png ]]; then

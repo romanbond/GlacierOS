@@ -82,5 +82,48 @@
       "cursor-theme",
       "font-name"
     ]
+  },
+  "interaction": {
+    "packages": "packages/interaction.lock.tsv",
+    "account": "glacier",
+    "guest_files": [
+      "/var/log/glacier-interaction.tsv",
+      "/usr/lib/aarch64-linux-gnu/qt6/plugins/styles/glacieraqua.so",
+      "~/.local/bin/glacier-shell",
+      "~/.local/bin/glacier-preview",
+      "~/.local/share/applications/org.glacier.preview.desktop",
+      "~/.local/share/kio/servicemenus/glacier-preview.desktop",
+      "~/.local/share/plasma/plasmoids/org.glacier.dock/",
+      "~/.local/share/plasma/plasmoids/org.glacier.menubar/",
+      "~/.local/share/plasma/plasmoids/org.glacier.spotlight/",
+      "~/.local/share/plasma/desktoptheme/glacier/",
+      "~/.local/state/glacier/before-interaction/",
+      "~/.config/systemd/user/glacier-shell.service",
+      "~/.config/systemd/user/plasma-workspace.target.wants/glacier-shell.service",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.config/plasmashellrc",
+      "~/.config/kwinrc",
+      "~/.config/kglobalshortcutsrc",
+      "~/.config/Glacier/Dashboard.conf",
+      "~/Downloads/"
+    ],
+    "virtual_desktops": {
+      "minimum": 4,
+      "rows": 2
+    },
+    "effects": [
+      "windowview",
+      "overview",
+      "magiclamp",
+      "slide"
+    ],
+    "shortcuts": {
+      "F8": "Spaces",
+      "F9": "Expose",
+      "F10": "Application Windows",
+      "F11": "Desktop",
+      "F12": "Dashboard",
+      "Meta+Space": "Search"
+    }
   }
 }

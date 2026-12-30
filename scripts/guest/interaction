@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(hostname) == glacier-dev && $(id -un) == glacier ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/interaction; fi
+mkdir -p ~/.local/share/applications ~/.config/systemd/user ~/.local/bin ~/.local/share/kio/servicemenus ~/Downloads
+for app in glacier-preview glacier-shell; do
+    install -m755 "build/aqua/$app" "$HOME/.local/bin/$app.next"
+    mv "$HOME/.local/bin/$app.next" "$HOME/.local/bin/$app"
+done
+sed "s|Exec=glacier-preview|Exec=$HOME/.local/bin/glacier-preview|" desktop/quicklook/glacier-preview.desktop > ~/.local/share/kio/servicemenus/glacier-preview.desktop
+chmod 755 ~/.local/share/kio/servicemenus/glacier-preview.desktop
+cat > ~/.local/share/applications/org.glacier.preview.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=Quick Look
+NoDisplay=true
+Icon=document-preview
+Exec=$HOME/.local/bin/glacier-preview %f
+EOF
+install -m644 desktop/glacier-shell.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable glacier-shell
+systemctl --user restart glacier-shell
+systemctl --user is-active glacier-shell
+qdbus6 org.glacier.Shell /Shell | grep 'method .*org.glacier.Shell'

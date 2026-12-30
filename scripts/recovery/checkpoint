@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 utm=/Applications/UTM.app/Contents/MacOS/utmctl
 id=$(cat .local/vm-id)
-[[ $1 =~ ^phase[123](-[a-z0-9]+)?$ ]]
+[[ $1 =~ ^phase[1234](-[a-z0-9]+)?$ ]]
 name="Glacier OS $1"
 [[ $(scripts/host/utm status) == stopped ]]
 if "$utm" list | grep -Fq "$name"; then

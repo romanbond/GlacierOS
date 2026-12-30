@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/interaction; fi
+ctest --test-dir build/aqua --output-on-failure
+systemctl --user is-active glacier-shell plasma-plasmashell plasma-kwin_wayland
+systemctl is-active ssh
+invocation=$(systemctl --user show -p InvocationID --value plasma-plasmashell)
+if journalctl --user "_SYSTEMD_INVOCATION_ID=$invocation" --no-pager | grep -E 'org.glacier.(dock|menubar|spotlight).*([Ee]rror|\.qml:|Unable)'; then
+    echo "Review the current Plasma applet errors" >&2
+    exit 1
+fi
+panels=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'panels().forEach(p=>print(p.location+" "+p.widgets().map(w=>w.type).join(",")+"\n"))')
+echo "$panels"
+for widget in org.glacier.menubar org.kde.plasma.appmenu org.glacier.spotlight; do
+    grep -q "top .*$widget" <<< "$panels"
+done
+grep -q 'bottom org.glacier.dock' <<< "$panels"
+manager=(qdbus6 org.kde.KWin /VirtualDesktopManager)
+[[ $("${manager[@]}" org.kde.KWin.VirtualDesktopManager.count) -ge 4 ]]
+[[ $("${manager[@]}" org.kde.KWin.VirtualDesktopManager.rows) == 2 ]]
+for effect in windowview overview magiclamp slide; do
+    [[ $(qdbus6 org.kde.KWin /Effects isEffectLoaded "$effect") == true ]]
+done
+for action in Spaces Expose Search Dashboard Stack Dismiss; do
+    qdbus6 org.glacier.Shell /Shell | grep -F "org.glacier.Shell.$action("
+done
+python3 tests/preview.py

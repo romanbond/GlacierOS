@@ -1,0 +1,97 @@
+#include "widgets.h"
+#include <QtWidgets>
+#include <QtDBus>
+#include <KGlobalAccel>
+#include <LayerShellQt/Shell>
+#include <LayerShellQt/Window>
+
+class Overlay final : public QWidget {
+public:
+    explicit Overlay(const QString &view):QWidget(nullptr,Qt::Tool|Qt::FramelessWindowHint) {
+        setObjectName(view);
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_DeleteOnClose);
+        resize(QGuiApplication::primaryScreen()->size());
+        if(QGuiApplication::platformName()=="wayland") {
+            winId();
+            using Layer=LayerShellQt::Window;
+            auto layer=Layer::get(windowHandle());
+            layer->setScope("glacier-"+view);
+            layer->setLayer(Layer::LayerOverlay);
+            layer->setKeyboardInteractivity(Layer::KeyboardInteractivityExclusive);
+            layer->setExclusiveZone(-1);
+            layer->setAnchors(Layer::Anchors(Layer::AnchorTop|Layer::AnchorLeft));
+        }
+        new QShortcut(QKeySequence(Qt::Key_Escape),this,[this]{hide();});
+    }
+    void mousePressEvent(QMouseEvent *event) override {
+        if(!childAt(event->pos())) hide();
+    }
+    void hideEvent(QHideEvent *event) override {
+        QWidget::hideEvent(event);deleteLater();
+    }
+};
+
+class Shell final : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface","org.glacier.Shell")
+    QPointer<Overlay> overlay;
+    void toggle(const QString &name,QString query={}) {
+        if(overlay) {
+            bool same=overlay->objectName()==name;
+            overlay->hide();overlay.clear();
+            if(same && query.isEmpty()) return;
+        }
+        overlay=new Overlay(name);
+        QWidget *widget=nullptr;
+        if(name=="search") widget=createSearch(overlay,query);
+        else if(name=="stack") widget=createStack(overlay);
+        else widget=createDashboard(overlay);
+        auto shadow=new QGraphicsDropShadowEffect(widget);
+        shadow->setBlurRadius(28);shadow->setOffset(0,7);shadow->setColor(QColor(0,0,0,155));
+        if(name!="dashboard") widget->setGraphicsEffect(shadow);
+        overlay->show();
+    }
+    void accelerator(QString name,QString key,std::function<void()> task) {
+        auto action=new QAction(name,this);action->setObjectName(name);
+        connect(action,&QAction::triggered,this,task);
+        if(!KGlobalAccel::setGlobalShortcut(action,QKeySequence(key))) qWarning()<<"Shortcut unavailable:"<<key;
+    }
+    void effect(QString name) {
+        if(overlay) overlay->hide();
+        auto call=QDBusMessage::createMethodCall("org.kde.kglobalaccel","/component/kwin","org.kde.kglobalaccel.Component","invokeShortcut");
+        call<<name;QDBusConnection::sessionBus().asyncCall(call);
+    }
+public:
+    Shell(){
+        accelerator("Search","Meta+Space",[this]{Search();});
+        accelerator("Dashboard","F12",[this]{Dashboard();});
+        accelerator("Spaces","F8",[this]{Spaces();});
+        accelerator("Expose","F9",[this]{Expose();});
+        accelerator("Application Windows","F10",[this]{effect("ExposeClassCurrentDesktop");});
+        accelerator("Desktop","F11",[this]{effect("Show Desktop");});
+    }
+public slots:
+    void Dashboard(){ toggle("dashboard"); }
+    void Search(){ toggle("search"); }
+    void Find(const QString &text){ toggle("search",text.left(128)); }
+    void Stack(){ toggle("stack"); }
+    void Expose(){effect("ExposeAll");}
+    void Spaces(){effect("Grid View");}
+    void Dismiss(){if(overlay) overlay->hide();}
+    void Downloads(){ QProcess::startDetached("/usr/bin/dolphin",{QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)}); }
+    void Trash(){ QProcess::startDetached("/usr/bin/dolphin",{"trash:/"}); }
+};
+
+int main(int argc,char **argv) {
+    LayerShellQt::Shell::useLayerShell();
+    QApplication app(argc,argv);
+    app.setQuitOnLastWindowClosed(false);
+    app.setApplicationName("glacier-shell");app.setApplicationDisplayName("Glacier");
+    auto bus=QDBusConnection::sessionBus();
+    if(!bus.registerService("org.glacier.Shell")) return 1;
+    Shell shell;
+    if(!bus.registerObject("/Shell",&shell,QDBusConnection::ExportAllSlots)) return 2;
+    return app.exec();
+}
+#include "shell.moc"

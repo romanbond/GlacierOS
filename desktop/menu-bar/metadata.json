@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "org.glacier.menubar",
+    "Name": "Glacier Application",
+    "Description": "Glacier Application for Plasma 6",
+    "Version": "0.1",
+    "Icon": "glacier-gallery",
+    "Category": "Windows and Tasks"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -30,3 +30,11 @@ original application icons and generated wallpaper. Added the five-page gallery 
 Fixed the guest session menu prefix and GTK settings after initial integration checks.
 Verified the guest password change, key-only SSH, restart, gallery and Phase 3 stopped copy.
 See the [Phase 3 review](docs/phase-3-review.md) for results and limits.
+
+## Phase 4
+
+Added a glass dock, a global application title and a search control to Plasma.
+Connected KWin window selection, four Spaces and desktop shortcuts to a Qt overlay service.
+Implemented local search, the Downloads stack, Dashboard and a separate Quick Look process.
+The Glacier Qt style connects the Dolphin file selection to Space.
+The [review](docs/phase-4-review.md) records interaction tests, supported formats and limits.
