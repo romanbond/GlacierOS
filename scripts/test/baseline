@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/baseline; fi
+test "$(uname -m)" = aarch64
+test "$(nproc)" -eq 8
+test "$(lsblk -bndo SIZE /dev/vda)" = 137438953472
+mountpoint /mnt/glacier
+systemctl is-active ssh qemu-guest-agent sddm
+systemctl --user is-active plasma-plasmashell plasma-kwin_wayland wireplumber pipewire
+systemctl --failed --no-pager
+systemctl --user --failed --no-pager
+systemd-analyze time
+nmcli device
+kscreen-doctor -o | grep -E 'Geometry|Scale:'
+qdbus6 org.kde.KWin /KWin supportInformation | grep -E 'OpenGL renderer|Compositing Type'
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+const layout = panels();
+if (layout.length !== 2) throw Error("Expected two panels");
+layout.forEach(p => print(p.location + ": " + p.widgets().map(w => w.type).join(",") + "\n"));'
+for pkg in $(cat packages/{development,desktop}.list); do
+    [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg") == installed ]]
+done
+python3 - <<'PY'
+import time
+def cpu():
+    with open('/proc/stat') as f:
+        values = list(map(int, f.readline().split()[1:9]))
+    return sum(values), values[3] + values[4]
+start, idle = cpu()
+time.sleep(10)
+end, remaining = cpu()
+print('CPU over 10s: %.2f%%' % (100 * (1 - (remaining - idle) / (end - start))))
+with open('/proc/meminfo') as f:
+    mem = {line.split(':')[0]: int(line.split()[1]) for line in f}
+print('RAM excluding available: %.1f MiB' % ((mem['MemTotal'] - mem['MemAvailable']) / 1024))
+PY

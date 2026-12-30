@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/test/display; fi
+mkdir -p "$HOME/evidence"
+kscreen-doctor output.Virtual-1.mode.1920x1080@60 output.Virtual-1.scale.1
+sleep 2
+spectacle -b -n -f -o "$HOME/evidence/baseline.png"
+trap 'kscreen-doctor output.Virtual-1.scale.1' EXIT
+kscreen-doctor output.Virtual-1.scale.2
+sleep 2
+spectacle -b -n -f -o "$HOME/evidence/double.png"

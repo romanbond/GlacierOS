@@ -14,3 +14,11 @@ Confirmed the Mac-only listener. Disabled root SSH and verified the password req
 Repeated the Qt and Frameworks test after reboot. Tested the VirtFS outbox after the first write failed at the share root.
 Recorded 643 package versions. Created the stopped Glacier OS phase1 clone and checked its separate identifier.
 The desktop session still needs sound, resize and clipboard checks. No restore rehearsal yet.
+
+## Phase 2
+
+Installed Plasma 6.3.6 and KWin Wayland. Recorded 1,245 Debian package versions.
+Added the global menu and a centered task panel. Corrected the panel order and a two-minute network wait.
+Disabled automatic login after testing. Verified repeat setup, acceleration, scaling, application menus and minimization.
+Saved original captures outside Git. Created and inspected the stopped Glacier OS phase2 copy.
+See [baseline results and open checks](docs/phase-2-review.md). Stop here for review.

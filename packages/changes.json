@@ -1,6 +1,51 @@
 {
   "base": "debian-13-generic-arm64-20261217-2695",
-  "vm": {"backend":"qemu","hypervisor":true,"cpus":8,"memoryMiB":16384,"diskGiB":128,"ssh":"127.0.0.1:52222","share":".local/share"},
-  "host": ["~/.ssh/config (glacier-dev only)", ".local/", "Glacier OS Development", "Glacier OS phase1"],
-  "foundation": ["/etc/fstab", "/mnt/glacier/outbox", "/etc/ssh/sshd_config.d/00-glacier.conf", "/etc/sudoers.d/90-cloud-init-users", "/var/log/glacier-development.tsv", "/home/glacier/GlacierOS"]
+  "vm": {
+    "backend": "qemu",
+    "hypervisor": true,
+    "cpus": 8,
+    "memoryMiB": 16384,
+    "diskGiB": 128,
+    "ssh": "127.0.0.1:52222",
+    "share": ".local/share"
+  },
+  "host": [
+    "~/.ssh/config (glacier-dev only)",
+    ".local/",
+    "Glacier OS Development",
+    "Glacier OS phase1",
+    "Glacier OS phase2"
+  ],
+  "foundation": [
+    "/etc/fstab",
+    "/mnt/glacier/outbox",
+    "/etc/ssh/sshd_config.d/00-glacier.conf",
+    "/etc/sudoers.d/90-cloud-init-users",
+    "/var/log/glacier-development.tsv",
+    "/home/glacier/GlacierOS"
+  ],
+  "desktop": {
+    "packages": "packages/desktop.lock.tsv",
+    "guest_files": [
+      "/etc/netplan/90-glacier.yaml",
+      "/etc/cloud/cloud-init.disabled",
+      "/etc/sddm.conf.d/90-glacier-test.conf",
+      "/var/log/glacier-desktop.tsv",
+      "~/.config/plasmashellrc",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.local/state/glacier/"
+    ],
+    "enabled": [
+      "NetworkManager",
+      "sddm"
+    ],
+    "disabled": [
+      "systemd-networkd",
+      "systemd-networkd.socket",
+      "systemd-networkd-wait-online"
+    ],
+    "target": "graphical.target",
+    "autologin": false,
+    "display": "Virtual-1 1920x1080@60 scale 1"
+  }
 }

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+[[ $(hostname) == glacier-dev && $(id -u) == 0 ]]
+file=/etc/sddm.conf.d/90-glacier-test.conf
+case $1 in
+    start)
+        [[ -f /usr/share/wayland-sessions/plasma.desktop ]]
+        if pgrep -u glacier -x plasmashell >/dev/null; then
+            echo 'Existing desktop session. Do not restart it.' >&2
+            exit 1
+        fi
+        mkdir -p /etc/sddm.conf.d
+        printf '[Autologin]\nUser=glacier\nSession=plasma.desktop\nRelogin=false\n' > "$file"
+        systemctl enable sddm
+        systemctl set-default graphical.target
+        systemctl restart sddm
+        ;;
+    finish)
+        printf '[Autologin]\nUser=\nRelogin=false\n' > "$file"
+        ;;
+    *) exit 2 ;;
+esac

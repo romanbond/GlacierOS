@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+[[ $(hostname) == glacier-dev && $(id -u) == 0 ]]
+apt-get update --error-on=any
+case ${1:-preview} in
+    preview) apt-get -s upgrade ;;
+    apply)
+        apt-get --no-remove -y upgrade
+        dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > /var/log/glacier-update.tsv
+        ;;
+    *) exit 2 ;;
+esac

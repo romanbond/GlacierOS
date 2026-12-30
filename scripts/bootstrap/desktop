@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase1.clone
+scripts/host/push
+scripts/host/admin 'scripts/guest/packages desktop'
+scripts/host/admin 'scripts/guest/desktop'
+scripts/host/ssh 'cat /var/log/glacier-desktop.tsv' > .local/evidence/desktop.tsv
+echo 'Use a clean poweroff and start. Log in to Plasma Wayland before applying panels.'

@@ -20,3 +20,15 @@ for name in filter(None, paths):
         subprocess.run(['bash','-n',name], check=True)
 print('Repository checks passed')
 PY
+python3 - <<'PY'
+import json
+from pathlib import Path
+record = json.loads(Path("packages/changes.json").read_text())
+assert record["vm"]["ssh"].startswith("127.0.0.1:")
+for group in ("development", "desktop"):
+    requested = set(Path("packages", group + ".list").read_text().splitlines())
+    rows = Path("packages", group + ".lock.tsv").read_text().splitlines()
+    present = {row.split("\t")[0].split(":")[0] for row in rows}
+    assert not requested - present, requested - present
+    print(group, len(requested), "requests covered by", len(rows), "package records")
+PY

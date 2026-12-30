@@ -22,3 +22,28 @@ The mount disallows device files, direct execution and set-user-ID programs. The
 Run `scripts/host/admin` only with a trusted command. It passes the password on standard input.
 The package lock tables record exact Debian versions. The installer resolves current security updates within Debian 13.
 Review differences after installation. Do not downgrade security fixes to reproduce an old table.
+
+## Base desktop installation
+
+1. Start the development VM after the Phase 1 checkpoint.
+2. Run `scripts/bootstrap/desktop` on the Mac.
+3. Run `scripts/host/admin 'systemctl reboot'` after you save open files.
+4. Choose Plasma (Wayland) in the login screen and sign in as glacier.
+5. Run `scripts/host/ssh 'cd ~/GlacierOS && scripts/guest/panels'` on the Mac.
+
+The installer uses the stock Breeze theme and Debian icons. It installs Dolphin, Konsole and System Settings
+with the Plasma packages. It avoids the full KDE application collection.
+The panel script saves the original configuration under ~/.local/state/glacier on the guest.
+It expects the default single-screen Debian layout. It can briefly restart the Plasma shell to fix widget order.
+On a fresh account without an active session, the test operator can use
+`scripts/host/admin 'scripts/guest/login-test start'` for a temporary test login.
+Run `scripts/host/admin 'scripts/guest/login-test finish'` immediately after Plasma starts.
+This disables future automatic logins. Do not use this mode on a shared host.
+
+## Maintenance
+
+Use `scripts/host/admin 'scripts/guest/update preview'` to check updates.
+Create a stopped clone with a unique suffix such as phase2-preupdate before applying the changes.
+Run `scripts/host/admin 'scripts/guest/update apply'` for upgrades without package removal.
+Review /var/log/glacier-update.tsv and repeat the desktop tests.
+No Glacier theme installer runs before the Phase 2 review.

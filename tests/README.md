@@ -30,3 +30,20 @@ Separate GPU and software runs. Do not attribute VM delays to the theme without 
 Capture a 1920×1080 desktop, active menu and restored window at 100% with no private data.
 Use matching dimensions for comparisons. Check theme installation and gallery states after Phase 3 begins.
 Follow the recovery rehearsal in docs/security.md after changes. Record untested checks explicitly.
+
+## Guest commands from the Mac
+
+After login, run `scripts/host/ssh 'cd ~/GlacierOS && scripts/test/baseline'`.
+The script checks package presence, KWin, Plasma, audio services, VM resources and mounting.
+It lists failed services and reports the measured CPU and RAM use.
+With all Dolphin windows closed, run `scripts/host/ssh 'cd ~/GlacierOS && scripts/guest/session python3 scripts/test/launch.py'`.
+It opens and closes three test windows and toggles Overview ten times.
+The measurements use D-Bus, the desktop message service. They describe window registration and effect state changes.
+They do not directly measure visible frames.
+
+For a capture, run `scripts/host/ssh 'cd ~/GlacierOS && scripts/guest/session spectacle -b -n -f -o ~/capture.png'`.
+Copy the result with `scp glacier-dev:capture.png .local/evidence/capture.png`.
+Use the same 1920 × 1080 virtual display and record the scaling setting.
+
+Run `scripts/host/ssh 'cd ~/GlacierOS && scripts/test/display'` on the test account with no private windows open.
+This sets the virtual display to 1920 × 1080, captures both scales in ~/evidence and returns to 100%.

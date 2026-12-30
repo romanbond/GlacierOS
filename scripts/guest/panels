@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(id -un) == glacier ]]
+backup=$HOME/.local/state/glacier
+mkdir -p "$backup"
+for file in plasma-org.kde.plasma.desktop-appletsrc plasmashellrc; do
+    if [[ -f $HOME/.config/$file && ! -e $backup/$file ]]; then
+        cp -p "$HOME/.config/$file" "$backup/$file"
+    fi
+done
+layout=$(scripts/guest/session qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat desktop/plasma/panels.js)")
+read -r bar order <<< "$layout"
+[[ $bar =~ ^[0-9]+$ && $order =~ ^[0-9]+(\;[0-9]+){6}$ ]]
+echo "Panel $bar order $order"
+# Plasma 6.3 places moved widgets at the start of the panel. Persist the order after shell shutdown.
+config=plasma-org.kde.plasma.desktop-appletsrc
+group=(--group Containments --group "$bar" --group General)
+view=(--group PlasmaViews --group "Panel $bar")
+if [[ $(kreadconfig6 --file "$config" "${group[@]}" --key AppletOrder) != "$order" ||
+      $(kreadconfig6 --file plasmashellrc "${view[@]}" --key floating) != 0 ]]; then
+    sleep 2
+    trap 'systemctl --user start plasma-plasmashell.service' EXIT
+    systemctl --user stop plasma-plasmashell.service
+    kwriteconfig6 --file "$config" "${group[@]}" --key AppletOrder "$order"
+    kwriteconfig6 --file plasmashellrc "${view[@]}" --key floating 0
+fi

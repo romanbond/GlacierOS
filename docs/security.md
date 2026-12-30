@@ -28,3 +28,21 @@ Keep only one instance running because copies contain the same credentials, host
 Keep the original and checkpoint intact. Obtain approval before deletion or replacement.
 If only the desktop fails, use SSH to inspect the user journal and restore saved panel settings after logout.
 If SSH also fails, use the guest console or the stopped copy.
+
+## Network startup
+
+The cloud image starts with systemd-networkd. The desktop uses NetworkManager for its single connection.
+The original network wait service caused a two-minute boot delay when it had no managed interfaces.
+The desktop script checks for the generated NetworkManager profile before disabling networkd and its wait service.
+It disables cloud-init after first boot to avoid repeating provisioning. The original Netplan file retains DHCP settings.
+If the network fails, log in at the UTM console and check `nmcli device` and `sudo netplan get`.
+Use the stopped copy if the expected profile is missing. Keep the loopback binding.
+Scripts under scripts/host use UTM or a pinned SSH key. Never override a changed key without independent verification.
+
+## Panel recovery
+
+1. Log out of Plasma.
+2. Connect with `ssh glacier-dev`.
+3. Save the current ~/.config/plasmashellrc and ~/.config/plasma-org.kde.plasma.desktop-appletsrc files separately.
+4. Copy the two matching files from ~/.local/state/glacier into ~/.config after approval to replace them.
+5. Log back in and check the panels, application launch and SSH access.

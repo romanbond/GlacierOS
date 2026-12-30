@@ -3,7 +3,7 @@
 Glacier OS uses Debian 13 and KDE Plasma 6 to build a local desktop with the interaction model of Mac OS X 10.6.
 This repository contains development tools and design records. It does not contain an OS release.
 
-[Phase status and tests](docs/roadmap.md) · [VM setup](docs/vm-setup.md) · [Developer workflow](docs/development-setup.md) · [Recovery](docs/security.md)
+[Phase 2 review](docs/phase-2-review.md) · [Phase status and tests](docs/roadmap.md) · [VM setup](docs/vm-setup.md) · [Developer workflow](docs/development-setup.md) · [Recovery](docs/security.md)
 
 Read the [vision](docs/vision.md), [architecture](docs/architecture.md), [technical design](docs/technical-design.md),
 [visual specification](docs/design-system.md) and [upstream review](docs/upstream-research.md) before changing the desktop.
