@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.25)
+project(GlacierSmoke LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+find_package(KF6CoreAddons REQUIRED)
+add_executable(smoke main.cpp)
+target_link_libraries(smoke PRIVATE Qt6::Widgets Qt6::Test KF6::CoreAddons)
+enable_testing()
+add_test(NAME qt-kf6 COMMAND smoke -platform offscreen)

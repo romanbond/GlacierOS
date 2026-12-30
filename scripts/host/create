@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test ! -e .local/vm-id
+uuid=$(osascript scripts/host/create.applescript "$PWD/.local")
+[[ $uuid =~ ^[0-9A-Fa-f-]{36}$ ]]
+printf '%s\n' "$uuid" > .local/vm-id
+/Applications/UTM.app/Contents/MacOS/utmctl status "$uuid"
+osascript scripts/host/devices.applescript "$uuid"

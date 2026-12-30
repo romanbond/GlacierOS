@@ -1,0 +1,52 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+umask 077
+mkdir -p .local/{media,seed,share,evidence}
+test ! -e .local/vm-id || { echo 'VM already recorded' >&2; exit 1; }
+(
+    cd .local/media
+    file=$(awk '{print $2}' ../../packages/debian.sha512)
+    if [[ ! -f $file ]]; then
+        curl --proto '=https' -fLsS --retry 2 -o "$file.part" "https://cloud.debian.org/images/cloud/trixie/20261217-2695/$file"
+        mv "$file.part" "$file"
+    fi
+    shasum -a 512 -c ../../packages/debian.sha512
+    if [[ ! -e disk.raw ]]; then
+        tar -xf "$file" disk.raw
+    fi
+    case $(stat -f %z disk.raw) in
+        3221225472) truncate -s 128G disk.raw ;;
+        137438953472) ;;
+        *) echo 'Unexpected disk size' >&2; exit 1 ;;
+    esac
+)
+if [[ ! -e .local/id_ed25519 ]]; then
+    ssh-keygen -q -t ed25519 -N '' -C glacier-dev -f .local/id_ed25519
+fi
+echo 'instance-id: glacier-dev-01' > .local/seed/meta-data
+echo 'local-hostname: glacier-dev' >> .local/seed/meta-data
+cat > .local/seed/user-data <<CONFIG
+#cloud-config
+users:
+  - name: glacier
+    groups: [sudo, audio, video]
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - $(cat .local/id_ed25519.pub)
+disable_root: true
+growpart:
+  mode: auto
+  devices: ['/']
+resize_rootfs: true
+package_update: true
+packages: [qemu-guest-agent, openssh-server]
+runcmd:
+  - [systemctl, enable, --now, ssh]
+  - [systemctl, start, qemu-guest-agent]
+CONFIG
+if [[ ! -e .local/media/cidata.iso ]]; then
+    hdiutil makehybrid -iso -joliet -default-volume-name CIDATA -o .local/media/cidata.iso .local/seed
+fi

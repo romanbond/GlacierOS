@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+umask 077
+test -s .local/ssh.conf
+mkdir -p "$HOME/.ssh"
+config=$HOME/.ssh/config
+[[ ! -L $config ]]
+if ! grep -Fxq '# Glacier OS Development (project alias)' "$config" 2>/dev/null; then
+    if grep -Eiq '^[[:space:]]*Host[[:space:]].*glacier-dev([[:space:]]|$)' "$config" 2>/dev/null; then
+        echo 'Existing alias. Stop.' >&2
+        exit 1
+    fi
+    { printf '\n# Glacier OS Development (project alias)\n'; cat .local/ssh.conf; } >> "$config"
+fi
+ssh -G glacier-dev | grep -Fx 'hostname 127.0.0.1'
+ssh -G glacier-dev | grep -Fx 'port 52222'
+ssh glacier-dev 'id -un; hostname'

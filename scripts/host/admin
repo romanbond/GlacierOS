@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+# Only pass a trusted guest command. The SSH connection uses the pinned key.
+[[ $# == 1 ]]
+exec scripts/host/ssh "cd ~/GlacierOS && sudo -S -p '' $1" < .local/console-password

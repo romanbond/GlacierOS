@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+scripts/host/connect
+scripts/host/push
+for task in 'scripts/guest/packages development' 'scripts/guest/integration'; do
+    if [[ -f .local/console-password ]]; then
+        scripts/host/admin "$task"
+    else
+        scripts/host/ssh "cd ~/GlacierOS && sudo -n $task"
+    fi
+done
+scripts/host/ssh 'cd ~/GlacierOS && scripts/build/smoke'
+scripts/host/secure
+scripts/host/ssh 'cat /var/log/glacier-development.tsv' > .local/evidence/development.tsv

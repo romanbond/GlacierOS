@@ -2,9 +2,9 @@
 
 | Phase | Required evidence | Status |
 |---|---|---|
-| 0 Research | Host inventory, platform decision, upstream review, repository checks and local commit | Foundation prepared |
-| 1 VM | Verified media, ARM boot, resources, private network, key login, development build, integration checks and stopped copy | Pending guest tests |
-| 2 Desktop | Plasma 6 login, menu and task panel, repeat setup, renderer and performance records, screenshots, recovery copy | Pending Phase 1 |
+| 0 Research | Host inventory, platform decision, upstream review, repository checks and local commit | Complete, e420ce0 |
+| 1 VM | Verified media, ARM boot, resources, private network, key login, development build, integration checks and stopped copy | Boot, package, SSH, build, share and stopped copy verified. Audio and display devices detected |
+| 2 Desktop | Plasma 6 login, menu and task panel, repeat setup, renderer and performance records, screenshots, recovery copy | Installation started |
 | Review | User accepts desktop baseline | Required before Phase 3 |
 | 3 Visual system | Shared controls, gallery, decorations, icons, GTK, scaling and accessibility checks | Deferred |
 | 4 Interaction | Global menu, dock, overview, spaces, shortcuts, preview, local search and widgets | Deferred |

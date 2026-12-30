@@ -1,6 +1,6 @@
 # Security and recovery
 
-Use only shared networking with no incoming port forwards. Check the guest address and SSH host key through UTM.
+Use private NAT with only a loopback SSH forward. Never bind the forward to a LAN address. Check the guest address and SSH host key through UTM.
 Keep root SSH access off. Lock initial account passwords. Verify key access in a fresh connection before disabling password authentication.
 Keep a guest console recovery path. Limit elevated commands to installation and service management.
 Keep the project key, SSH host records, VM media, package logs and screenshots private. Do not share the Git tree or the home directory.

@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+[[ $(id -u) == 0 && $(hostname) == glacier-dev ]]
+install -d /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/00-glacier.conf <<'CONFIG'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AllowUsers glacier
+CONFIG
+sshd_path=/usr/sbin/sshd
+"$sshd_path" -t
+"$sshd_path" -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|allowusers) '
+systemctl reload ssh
+mkdir -p /mnt/glacier
+entry='share /mnt/glacier 9p trans=virtio,version=9p2000.L,nosuid,nodev,noexec,nofail 0 0'
+if ! grep -Fxq "$entry" /etc/fstab; then
+    if grep -q ' /mnt/glacier ' /etc/fstab; then exit 1; fi
+    printf '\n%s\n' "$entry" >> /etc/fstab
+    systemctl daemon-reload
+fi
+mountpoint -q /mnt/glacier || mount /mnt/glacier
+findmnt /mnt/glacier
+install -d -m 0755 -o glacier -g glacier /mnt/glacier/outbox

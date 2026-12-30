@@ -1,0 +1,6 @@
+{
+  "base": "debian-13-generic-arm64-20261217-2695",
+  "vm": {"backend":"qemu","hypervisor":true,"cpus":8,"memoryMiB":16384,"diskGiB":128,"ssh":"127.0.0.1:52222","share":".local/share"},
+  "host": ["~/.ssh/config (glacier-dev only)", ".local/", "Glacier OS Development", "Glacier OS phase1"],
+  "foundation": ["/etc/fstab", "/mnt/glacier/outbox", "/etc/ssh/sshd_config.d/00-glacier.conf", "/etc/sudoers.d/90-cloud-init-users", "/var/log/glacier-development.tsv", "/home/glacier/GlacierOS"]
+}

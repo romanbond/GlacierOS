@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+umask 077
+if [[ ! -e .local/console-password ]]; then
+    python3 -c 'import secrets;print(secrets.token_urlsafe(20))' > .local/console-password
+fi
+if scripts/host/ssh 'sudo -n true' 2>/dev/null; then
+    { printf 'glacier:'; cat .local/console-password; } | scripts/host/ssh 'sudo -n chpasswd'
+    scripts/host/ssh 'sudo -n sed -i "s/^glacier ALL=(ALL) NOPASSWD:ALL$/glacier ALL=(ALL) PASSWD:ALL/" /etc/sudoers.d/90-cloud-init-users && sudo -k'
+fi
+scripts/host/ssh 'sudo -S -p "" visudo -c' < .local/console-password
+if scripts/host/ssh 'sudo -kn true' 2>/dev/null; then exit 1; fi

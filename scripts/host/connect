@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+umask 077
+key=$(/Applications/UTM.app/Contents/MacOS/utmctl file pull "$(cat .local/vm-id)" /etc/ssh/ssh_host_ed25519_key.pub | awk '$1=="ssh-ed25519"{print $1,$2}')
+[[ $key =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+$ ]]
+record="glacier-dev $key"
+if [[ -f .local/known_hosts ]]; then
+    grep -Fxq "$record" .local/known_hosts
+else
+    echo "$record" > .local/known_hosts
+fi
+cat > .local/ssh.conf <<CONFIG
+Host glacier-dev
+    HostName 127.0.0.1
+    Port 52222
+    User glacier
+    HostKeyAlias glacier-dev
+    IdentityFile "$PWD/.local/id_ed25519"
+    UserKnownHostsFile "$PWD/.local/known_hosts"
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    PreferredAuthentications publickey
+    ForwardAgent no
+    BatchMode yes
+    ConnectTimeout 8
+CONFIG
+ssh -F .local/ssh.conf glacier-dev 'id; uname -m; cloud-init status --long; free -h; ls /dev/virtio-ports; ls /sys/class/sound; cat /proc/cmdline'

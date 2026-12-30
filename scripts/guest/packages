@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+. /etc/os-release
+[[ $ID == debian && $VERSION_ID == 13 && $(dpkg --print-architecture) == arm64 ]]
+case $1 in
+    development|desktop) ;;
+    *) exit 2 ;;
+esac
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o Acquire::Retries=3 update --error-on=any
+mapfile -t packages < "packages/$1.list"
+apt-get -y --no-install-recommends --no-remove install "${packages[@]}"
+dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > "/var/log/glacier-$1.tsv"

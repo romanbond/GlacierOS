@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+utm=/Applications/UTM.app/Contents/MacOS/utmctl
+id=$(cat .local/vm-id)
+[[ $1 =~ ^phase[12](-[a-z0-9]+)?$ ]]
+name="Glacier OS $1"
+[[ $(scripts/host/utm status) == stopped ]]
+if "$utm" list | grep -Fq "$name"; then
+    echo "Checkpoint already exists" >&2
+    exit 1
+fi
+"$utm" clone "$id" --name "$name"
+"$utm" list | grep -F "$name" | tee ".local/evidence/$1.clone"
+[[ $("$utm" status "$name") == stopped ]]

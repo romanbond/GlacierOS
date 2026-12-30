@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+git archive HEAD | scripts/host/ssh 'set -e; mkdir -p ~/GlacierOS; tar -xf - -C ~/GlacierOS'
+git rev-parse HEAD | scripts/host/ssh 'cat > ~/GlacierOS/.revision'

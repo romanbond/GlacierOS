@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+uuid=$(cat .local/vm-id)
+[[ $uuid =~ ^[0-9A-Fa-f-]{36}$ ]]
+cmd=$1
+shift
+case $cmd in
+    status|start|ip-address|exec|attach) ;;
+    *) exit 2 ;;
+esac
+exec /Applications/UTM.app/Contents/MacOS/utmctl "$cmd" "$uuid" "$@"
