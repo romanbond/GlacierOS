@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="hide" x2=".25" y2="1">
+   <stop stop-color="#f8e8bc"/><stop offset=".55" stop-color="#e2bb79"/><stop offset="1" stop-color="#b47d45"/>
+  </linearGradient>
+  <linearGradient id="spine"><stop stop-color="#37231e"/><stop offset=".4" stop-color="#96725c"/><stop offset="1" stop-color="#3b2925"/></linearGradient>
+ </defs>
+ <g transform="rotate(-10 64 64)">
+  <rect x="20" y="15" width="90" height="106" rx="6" opacity=".4"/>
+  <rect x="18" y="12" width="90" height="105" rx="5" fill="#734529" stroke="#45312a" stroke-width="2"/>
+  <rect x="24" y="12" width="83" height="101" rx="4" fill="#fff8e7" stroke="#99867a"/>
+  <path d="M28 110H102M28 107H100" stroke="#bbac91"/>
+  <path d="M98 22H111V39H98" fill="#db6143"/><path d="M98 42H113V59H98" fill="#6c99c2"/>
+  <path d="M98 62H111V79H98" fill="#fcba49"/><path d="M98 82H112V97H98" fill="#9fc487"/>
+  <rect x="17" y="8" width="87" height="98" rx="5" fill="url(#hide)" stroke="#67452d" stroke-width="2"/>
+  <rect x="23" y="12" width="77" height="90" rx="4" fill="none" stroke="#f9e3b9" stroke-dasharray="3,2"/>
+  <rect x="16" y="8" width="12" height="100" rx="3" fill="url(#spine)"/>
+  <text x="30" y="79" font-family="DejaVu Sans" font-size="64" fill="#96602a">@</text>
+  <text x="30" y="77" font-family="DejaVu Sans" font-size="64" fill="#fffbe9">@</text>
+ </g>
+</svg>

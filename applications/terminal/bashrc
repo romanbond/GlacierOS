@@ -1,0 +1,3 @@
+# Read the usual interactive settings before setting the prompt in this tab.
+if [[ -r ~/.bashrc ]]; then source ~/.bashrc; fi
+PS1='\h:\W \u\$ '

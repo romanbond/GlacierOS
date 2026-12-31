@@ -6,7 +6,7 @@ test -s .local/evidence/phase7.clone
 src=mac-os-x-lion-icon-pack/png
 [[ -d $src ]] || { echo "Using bundled Glacier icons"; exit 0; }
 files=(FinderIcon Safari Mail iTunes Preview Edit Terminal Calculator ActivityMonitor
-       'Time Machine' PrefApp Dashboard DownloadsFolder TrashIcon)
+       'Time Machine' PrefApp Dashboard DownloadsFolder TrashIcon appStore PhotoBooth)
 for file in "${files[@]}"; do
     [[ -f "$src/$file.png" && ! -L "$src/$file.png" ]]
 done

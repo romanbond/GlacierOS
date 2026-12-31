@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="page" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#fafbff"/><stop offset="1" stop-color="#d5d7e3"/></linearGradient>
+  <linearGradient id="fold" x2=".65" y2="1"><stop stop-color="#828597"/><stop offset=".48" stop-color="#fff"/><stop offset="1" stop-color="#bbbfcf"/></linearGradient>
+ </defs>
+ <rect x="14" y="15" width="99" height="90" fill="url(#page)" stroke="#777687"/>
+ <rect x="19" y="8" width="73" height="101" fill="url(#page)" stroke="#777687"/>
+ <path d="M26 17H84L106 39V119H26Z" opacity=".42"/>
+ <path d="M24 13H81L104 36V115H24Z" fill="url(#page)" stroke="#797887"/>
+ <path d="M80 14L104 36H81Z" fill="url(#fold)" stroke="#9599a9"/>
+ <text x="64" y="105" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans" font-size="19" fill="#666479">RTF</text>
+</svg>

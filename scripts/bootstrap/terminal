@@ -1,0 +1,10 @@
+#!/bin/bash
+# Apply the Terminal and Dock refinements to the dedicated Phase 7 guest.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase7.clone
+scripts/host/push
+scripts/host/admin 'scripts/guest/packages terminal'
+scripts/host/classic-icons
+scripts/host/ssh 'cd ~/GlacierOS && scripts/build/aqua && scripts/guest/terminal'
+scripts/host/ssh 'cd ~/GlacierOS && scripts/test/refinement'

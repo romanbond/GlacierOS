@@ -3,6 +3,10 @@
 for arg in "$@"; do
     if [[ $arg == -e ]]; then exec /usr/bin/konsole --separate --profile Glacier "$@"; fi
 done
+console="$HOME/.local/bin/glacier-console"
+if [[ -x $console ]] && { [[ $# == 0 ]] || [[ $# == 2 && $1 == --workdir ]]; }; then
+    exec "$console" "$@"
+fi
 # Only adjust the window created by this process. Retain the Konsole session controls.
 /usr/bin/konsole --separate --profile Glacier "$@" &
 pid=$!

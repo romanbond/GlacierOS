@@ -60,6 +60,7 @@ import json
 
 private = Path.home() / ".local/share/glacier-private/icons"
 names = dict(
+    store="appStore", booth="PhotoBooth",
     files="FinderIcon",
     browser="Safari",
     mail="Mail",
@@ -83,7 +84,7 @@ for key, name in names.items():
     with source.open("rb") as f:
         if f.read(8) != b"\x89PNG\r\n\x1a\n":
             raise ValueError(name)
-    mapping["org.kde.konsole" if key == "terminal" else "org.glacier." + key] = source.as_uri()
+    mapping[{"terminal": "org.kde.konsole", "store": "org.kde.discover"}.get(key, "org.glacier." + key)] = source.as_uri()
     destination = theme / "private/apps" / ("glacier-" + key + ".png")
     destination.parent.mkdir(parents=True, exist_ok=True)
     copyfile(source, destination)

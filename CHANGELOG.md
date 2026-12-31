@@ -64,3 +64,9 @@ See the [measurements and test limits](docs/phase-7-review.md).
 
 Added a system menu, private artwork installation and global browser controls.
 The browser uses a Safari 4 layout and session previews. See the [test record](docs/classic.md).
+
+## Terminal and Dock refinement
+
+Added the 80 × 24 Terminal window, eight profiles, movable tabs and the global Terminal menu.
+Matched the 13 default application positions, three stacks and Trash to the supplied desktop image.
+Removed the dark bars under the icons. See the [tests and file inventory](docs/terminal.md).

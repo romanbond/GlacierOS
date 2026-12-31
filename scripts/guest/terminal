@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(hostname) == glacier-dev && $(id -un) == glacier ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/terminal; fi
+state="$HOME/.local/state/glacier/before-terminal"
+bin="$HOME/.local/bin"
+dest="$HOME/.local/share"
+dock="$dest/plasma/plasmoids/org.glacier.dock"
+bar="$dest/plasma/plasmoids/org.glacier.menubar/contents/ui/main.qml"
+mkdir -p "$state" "$dest/glacier-terminal"
+if [[ ! -f $state/main.qml ]]; then cp -p "$bar" "$state/"; fi
+if [[ ! -f $state/glacier-terminal ]]; then cp -p "$bin/glacier-terminal" "$state/"; fi
+if [[ ! -d $state/org.glacier.dock ]]; then cp -Rp "$dock" "$state/"; fi
+install -m644 applications/terminal/{bashrc,Basic.colorscheme,booth.py} "$dest/glacier-terminal/"
+install -m755 build/aqua/glacier-console "$bin/glacier-console.next"
+mv "$bin/glacier-console.next" "$bin/glacier-console"
+install -m755 applications/core/glacier-terminal "$bin/glacier-terminal"
+trap 'systemctl --user start plasma-plasmashell' EXIT
+systemctl --user stop plasma-plasmashell
+install -m644 desktop/menu-bar/contents/ui/main.qml "$bar"
+cp -R desktop/dock/contents "$dock/"
+python3 scripts/guest/menu-icons.py
+python3 scripts/guest/terminal.py
+XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
+systemctl --user start plasma-plasmashell
+trap - EXIT
+sleep 3
+systemctl --user is-active plasma-plasmashell glacier-shell

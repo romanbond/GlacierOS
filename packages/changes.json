@@ -308,5 +308,23 @@
     "search_provider": "DuckDuckGo",
     "session_history_limit": 100,
     "session_preview_limit": 20
+  },
+  "terminal": {
+    "requests": "packages/terminal.list",
+    "inventory": "packages/terminal.lock.tsv",
+    "guest_files": [
+      "~/.local/bin/glacier-console",
+      "~/.local/bin/glacier-terminal",
+      "~/.local/share/glacier-terminal/",
+      "~/.config/Glacier/Terminal.conf",
+      "~/.local/share/applications/org.glacier.dashboard.desktop",
+      "~/.local/share/applications/org.glacier.booth.desktop",
+      "~/.local/share/plasma/plasmoids/org.glacier.dock/",
+      "~/.local/share/plasma/plasmoids/org.glacier.menubar/contents/ui/main.qml",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.local/share/glacier-private/icons/",
+      "~/.local/share/icons/Glacier/private/apps/",
+      "~/.local/state/glacier/before-terminal/"
+    ]
   }
 }

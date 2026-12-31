@@ -1,5 +1,6 @@
 import "Artwork.js" as Art
 import QtQuick
+import QtCore
 import QtQuick.Layouts
 import org.kde.kirigami as K
 import QtQuick.Controls as C
@@ -16,14 +17,20 @@ PlasmoidItem {
     property real pointer: -1
     property bool zoom: Plasmoid.configuration.magnify
     property bool motion: Plasmoid.configuration.bounce
-    property int step: Math.max(24, Math.min(62, Math.floor((Plasmoid.containment.screenGeometry.width-80)/(apps.count+3))))
-    Layout.minimumWidth: step*(apps.count+3)+62
+    property int step: Math.max(24, Math.min(66, Math.floor((Plasmoid.containment.screenGeometry.width-104)/(apps.count+4))))
+    Layout.minimumWidth: step*(apps.count+4)+94
     Layout.preferredWidth: Layout.minimumWidth
     Layout.maximumWidth: Layout.minimumWidth
     Layout.fillHeight: true
     function invoke(method) {
         DBus.SessionBus.asyncCall({service:"org.glacier.Shell",path:"/Shell",iface:"org.glacier.Shell",member:method})
     }
+    readonly property var bundled: ({
+        "im.kaidan.kaidan": Qt.resolvedUrl("chat.svg"),
+        "org.glacier.contacts": Qt.resolvedUrl("book.svg"),
+        "org.glacier.calendar": Qt.resolvedUrl("date.svg"),
+        "org.glacier.dashboard": Qt.resolvedUrl("dashboard.svg")
+    })
     Tasks.TasksModel {
         id: apps
         groupMode: Tasks.TasksModel.GroupDisabled
@@ -46,13 +53,13 @@ PlasmoidItem {
         onPaint: {
             const c=getContext("2d"), w=width, h=height
             c.reset()
-            let s=c.createLinearGradient(0,h-35,0,h-4)
-            s.addColorStop(0,"rgba(198,225,252,.58)")
-            s.addColorStop(.18,"rgba(131,159,191,.64)")
-            s.addColorStop(.65,"rgba(192,214,232,.60)")
-            s.addColorStop(1,"rgba(240,249,255,.8)")
+            let s=c.createLinearGradient(0,h-50,0,h-4)
+            s.addColorStop(0,"rgba(208,209,222,.52)")
+            s.addColorStop(.18,"rgba(166,167,182,.61)")
+            s.addColorStop(.65,"rgba(200,201,214,.58)")
+            s.addColorStop(1,"rgba(244,244,253,.68)")
             c.beginPath()
-            c.moveTo(31,h-35); c.lineTo(w-31,h-35)
+            c.moveTo(31,h-50); c.lineTo(w-31,h-50)
             c.lineTo(w-2,h-5); c.lineTo(2,h-5); c.closePath()
             c.fillStyle=s; c.fill()
             c.strokeStyle="rgba(255,255,255,.83)"; c.lineWidth=1; c.stroke()
@@ -73,7 +80,8 @@ PlasmoidItem {
                 dock: root
                 label: model.AppName || model.display || "Application"
                 readonly property string desktopId: String(model.AppId || launchUrl || "").replace(/^.*[:/]/,"").replace(/\.desktop$/,"")
-                artwork: Art.images[desktopId] || model.decoration || "application-x-executable"
+                calendar: desktopId === "org.glacier.calendar"
+                artwork: Art.images[desktopId] || root.bundled[desktopId] || model.decoration || "application-x-executable"
                 running: model.IsWindow
                 minimized: model.IsMinimized
                 property var launchUrl: model.LauncherUrlWithoutIcon
@@ -173,13 +181,30 @@ PlasmoidItem {
                 }
             }
         }
-        Tile {
-            dock:root; label:"Dashboard";artwork:Art.images["org.glacier.dashboard"] || Qt.resolvedUrl("dashboard.svg")
-            onActivated: { bounce();root.invoke("Dashboard") }
-        }
         Item {
-            width:16; height:parent.height
-            Rectangle {anchors.bottom:parent.bottom; anchors.bottomMargin:9; x:7; width:2; height:48; color:"#9fc5cbd9"; rotation:-9}
+            width:32; height:parent.height
+            Column {
+                anchors.bottom:parent.bottom; anchors.bottomMargin:7
+                anchors.horizontalCenter:parent.horizontalCenter
+                spacing:3
+                Repeater {
+                    model:6
+                    Rectangle {
+                        required property int index
+                        anchors.horizontalCenter:parent.horizontalCenter
+                        width:12+index*2; height:4; color:"#65ffffff"
+                    }
+                }
+            }
+        }
+        Tile {
+            dock:root; label:"Applications"; artwork:Qt.resolvedUrl("book.svg")
+            onActivated: DBus.SessionBus.asyncCall({service:"org.kde.plasmashell", path:"/PlasmaShell",
+                iface:"org.kde.PlasmaShell",member:"activateLauncherMenu"})
+        }
+        Tile {
+            dock:root; label:"Documents"; artwork:Qt.resolvedUrl("documents.svg")
+            onActivated: Qt.openUrlExternally(StandardPaths.writableLocation(StandardPaths.DocumentsLocation))
         }
         Tile {
             dock:root; label:"Downloads";artwork:Art.images["org.glacier.downloads"] || Qt.resolvedUrl("stack.svg")

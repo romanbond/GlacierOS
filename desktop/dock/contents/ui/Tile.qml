@@ -9,6 +9,7 @@ PlasmaCore.ToolTipArea {
     required property var artwork
     required property string label
     property bool running: false
+    property bool calendar: false
     property bool minimized: false
     property real distance: Math.abs(dock.pointer-x-width/2)
     property real zoom: dock.zoom && dock.pointer>=0 ? Math.max(0,1-distance/(width*1.65)) : 0
@@ -31,33 +32,51 @@ PlasmaCore.ToolTipArea {
         NumberAnimation { target: tile; property:"lift"; to: 16; duration: 170; easing.type: Easing.OutQuad }
         NumberAnimation { target: tile; property:"lift"; to: 0; duration: 380; easing.type: Easing.OutBounce }
     }
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 13
-        width: parent.width*.82; height:6; radius:4; color:"#48040e1d"
-    }
     K.Icon {
         id: picture
         source: tile.artwork
-        width: Math.min(tile.height-17, tile.width*.87+tile.zoom*18)
+        width: Math.min(tile.height-20, tile.width*.98+tile.zoom*12)
         height: width
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 14+tile.lift
+        anchors.bottomMargin: 20+tile.lift
         opacity: mouse.pressed ? .58 : 1
         smooth: true
+        Loader {
+            anchors.fill: parent
+            active: tile.calendar
+            sourceComponent: Item {
+                rotation: -10
+                property date today: new Date()
+                Timer {
+                    interval: 60000; running: true; repeat: true
+                    onTriggered: parent.today = new Date()
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height*.202
+                    text: Qt.formatDate(parent.today, "MMM").toUpperCase()
+                    color: "white"; font.bold: true; font.pixelSize: parent.width*.12
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height*.295
+                    text: parent.today.getDate()
+                    color: "#282531"; font.bold: true; font.pixelSize: parent.width*.44
+                }
+            }
+        }
         Behavior on width { NumberAnimation { duration: 90 } }
     }
     Item {
         anchors.top: picture.bottom
         anchors.topMargin: 1+2*tile.lift
         anchors.horizontalCenter: parent.horizontalCenter
-        width: picture.width; height:12; clip:true
+        width: picture.width; height:19; clip:true
         K.Icon {
             source: picture.source; width: picture.width; height:width
             transform: Scale { yScale:-1; origin.y:picture.height/2 }
-            opacity:.34
+            opacity:.31
         }
     }
     Rectangle {

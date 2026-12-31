@@ -11,10 +11,16 @@ PlasmoidItem {
     Plasmoid.constraintHints: Plasmoid.CanFillArea
     property string caption: "Desktop"
     property int browserPid: 0
+    property int terminalPid: 0
     Layout.minimumWidth: strip.implicitWidth
     Layout.preferredWidth: Layout.minimumWidth
     Layout.maximumWidth: Layout.minimumWidth
     function send(command) {
+        if (terminalPid) {
+            DBus.SessionBus.asyncCall({service: "org.glacier.Terminal.p" + terminalPid, path: "/Menu",
+                                       iface: "org.glacier.Terminal", member: command})
+            return
+        }
         if (!browserPid) return
         DBus.SessionBus.asyncCall({service: "org.glacier.Browser.p" + browserPid, path: "/Menu",
                                    iface: "org.glacier.Browser", member: command})
@@ -36,6 +42,7 @@ PlasmoidItem {
             function updateName() {
                 if (!current) return
                 root.caption = appName || model.display || "Desktop"
+                root.terminalPid = appId.startsWith("org.kde.konsole") ? pid : 0
                 root.browserPid = appId.startsWith("org.glacier.browser") ? pid : 0
                 if (root.browserPid) handshake.restart()
             }
@@ -52,6 +59,7 @@ PlasmoidItem {
         interval: 180
         onTriggered: if (!apps.activeTask.valid) {
             root.caption = "Desktop"
+            root.terminalPid = 0
             root.browserPid = 0
         }
     }
@@ -60,6 +68,7 @@ PlasmoidItem {
         height: parent.height
         SystemMenu { height: strip.height }
         Text {
+            visible: !root.terminalPid
             width: Math.min(200,implicitWidth+13)
             height: parent.height
             horizontalAlignment: Text.AlignHCenter
@@ -72,7 +81,9 @@ PlasmoidItem {
             elide: Text.ElideRight
         }
         Repeater {
-            model: root.browserPid ? [
+            model: root.terminalPid ? [
+                ["Terminal", [["About Terminal","About",""],["Preferences…","Preferences","Ctrl+,"],["Minimize","Minimize",""]]]
+            ] : root.browserPid ? [
                 ["File", [["New Tab","NewTab","Ctrl+T"],["Open File…","OpenFile","Ctrl+O"],["Close Tab","CloseTab","Ctrl+W"]]],
                 ["Edit", [["Cut","Cut","Ctrl+X"],["Copy","Copy","Ctrl+C"],["Paste","Paste","Ctrl+V"],["Find…","Find","Ctrl+F"]]],
                 ["View", [["Reload Page","Reload","Ctrl+R"],["Zoom In","ZoomIn","Ctrl++"],["Zoom Out","ZoomOut","Ctrl+−"],["Actual Size","ActualSize","Ctrl+0"],["Show Tab Bar","ToggleTabs",""]]],
@@ -91,6 +102,7 @@ PlasmoidItem {
                     id: title
                     anchors.centerIn: parent
                     text: heading.modelData[0]
+                    font.bold: !!root.terminalPid
                     font.pixelSize: 13
                     color: popup.visible ? "white" : "#141414"
                 }

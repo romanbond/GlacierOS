@@ -15,6 +15,7 @@ inventory=packages/refinement.lock.tsv
 if dpkg-query -W -f='${db:Status-Status}' python3-gi-cairo 2>/dev/null | grep -qx installed; then
     inventory=packages/classic.lock.tsv
 fi
+if [[ -x ~/.local/bin/glacier-console ]]; then inventory=packages/terminal.lock.tsv; fi
 dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | cmp - "$inventory"
 for file in ~/.local/share/glacier-suite/{library.sqlite,cookies.sqlite,bookmarks.json}; do
     [[ ! -e "$file" || $(stat -c %a "$file") == 600 ]]
@@ -24,3 +25,7 @@ python3 -Es tests/monitor-speed.py
 scripts/test/aqua
 scripts/test/extended
 python3 -Es tests/desktop-launch.py
+if [[ -x ~/.local/bin/glacier-console ]]; then
+    python3 -Es tests/terminal-dock.py
+    python3 -Es tests/desktop-launch.py booth
+fi
