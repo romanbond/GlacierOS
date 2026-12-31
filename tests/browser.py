@@ -37,6 +37,8 @@ def wait(check):
 
 
 wait(lambda: view.get_title() == "Glacier Test")
+wait(lambda: page.as_uri() in w.snapshots)
+assert not w.tabs.get_show_tabs()
 assert w.context.get_sandbox_enabled()
 assert w.address.get_accessible().get_name() == "Address"
 assert w.back.get_accessible().get_name() == "Back"
@@ -63,9 +65,32 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Page) as server:
     server.shutdown()
 second = w.tab()
 wait(lambda: second.get_title() == "Top Sites" and not second.is_loading())
-assert w.tabs.get_n_pages() == 2
+assert w.tabs.get_n_pages() == 2 and w.tabs.get_show_tabs()
+
+
+def js(code):
+    values = []
+    second.evaluate_javascript(code, -1, None, None, None,
+        lambda web, result: values.append(web.evaluate_javascript_finish(result).to_string()))
+    wait(lambda: values)
+    return values[0]
+
+
+assert js("document.querySelectorAll('#wall article').length") == "12"
+assert js("document.querySelectorAll('#wall .mirror').length") == "4"
+assert js("document.querySelector('#wall img').src.startsWith('data:image/png;')") == "true"
+assert js("edit.click();tools.lastChild.click();wall.children.length") == "6"
+assert js("tools.firstChild.click();wall.children.length") == "20"
+assert js("edit.click();search.value='local.html';draw();wall.children.length") == "1"
+assert js("document.body.scrollHeight === window.innerHeight") == "true"
+assert w.history and w.history[0][1] == page.as_uri()
+w.commands["Previous"]()
+assert w.current() == view
+w.commands["Next"]()
+assert w.current() == second
+print("Top Sites previews, grid sizes, search, reflections and tab selection passed")
 w.close_tab()
-assert w.tabs.get_n_pages() == 1
+assert w.tabs.get_n_pages() == 1 and not w.tabs.get_show_tabs()
 w.destroy()
 # Allow the web process to release its page before the temporary profile goes away.
 del second, view, w

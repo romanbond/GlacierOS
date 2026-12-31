@@ -73,15 +73,7 @@ public:
     }
 public slots:
     void About(){
-        auto dialog = new QMessageBox;
-        dialog->setAttribute(Qt::WA_DeleteOnClose);
-        dialog->setWindowTitle("About This Computer");
-        dialog->setText("<h2>Glacier OS</h2>");
-        dialog->setInformativeText(QSysInfo::prettyProductName() + "\nLinux " +
-            QSysInfo::kernelVersion() + "\n" + QSysInfo::currentCpuArchitecture() +
-            "  •  " + QString::number(QThread::idealThreadCount()) + " logical processors");
-        dialog->setIconPixmap(QIcon::fromTheme("glacier-gallery").pixmap(64));
-        dialog->show();
+        QProcess::startDetached(QCoreApplication::applicationFilePath(), {"--about"});
     }
     void Preferences(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-core",{"preferences"}); }
     void DockSettings(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-core",{"preferences","dock"}); }
@@ -105,8 +97,22 @@ public slots:
 };
 
 int main(int argc,char **argv) {
-    LayerShellQt::Shell::useLayerShell();
+    const bool about = argc == 2 && QByteArray(argv[1]) == "--about";
+    if (!about) LayerShellQt::Shell::useLayerShell();
     QApplication app(argc,argv);
+    // Only the shell needs layer surfaces. Children need normal managed Wayland windows.
+    qunsetenv("QT_WAYLAND_SHELL_INTEGRATION");
+    if (about) {
+        QMessageBox dialog;
+        dialog.setWindowTitle("About This Computer");
+        dialog.setText("<h2>Glacier OS</h2>");
+        dialog.setInformativeText(QSysInfo::prettyProductName() + "\nLinux " +
+            QSysInfo::kernelVersion() + "\n" + QSysInfo::currentCpuArchitecture() +
+            "  •  " + QString::number(QThread::idealThreadCount()) + " logical processors");
+        dialog.setIconPixmap(QIcon::fromTheme("glacier-gallery").pixmap(64));
+        dialog.exec();
+        return 0;
+    }
     app.setQuitOnLastWindowClosed(false);
     app.setApplicationName("glacier-shell");app.setApplicationDisplayName("Glacier");
     auto bus=QDBusConnection::sessionBus();
