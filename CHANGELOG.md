@@ -59,3 +59,8 @@ Added Energy Saver, keyboard access, private record permissions and SSH forwardi
 Reduced filter work and stopped Activity Monitor sampling while minimized.
 Verified the Debian kernel update, desktop launchers and recovery of damaged synthetic settings.
 See the [measurements and test limits](docs/phase-7-review.md).
+
+## Classic menu and browser refinement
+
+Added a system menu, private artwork installation and global browser controls.
+The browser uses a Safari 4 layout and session previews. See the [test record](docs/classic.md).

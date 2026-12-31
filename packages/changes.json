@@ -278,5 +278,35 @@
     "session_service": "plasma-powerdevil",
     "system_service": "upower",
     "tests": "scripts/test/refinement"
+  },
+  "classic": {
+    "installer": "scripts/bootstrap/classic",
+    "packages": "packages/classic.lock.tsv",
+    "recovery": "Glacier OS phase7",
+    "optional_private_inputs": [
+      "mac-os-x-lion-icon-pack/png/",
+      "Aurora.jpg"
+    ],
+    "guest_files": [
+      "~/.local/share/glacier-private/icons/",
+      "~/.local/share/wallpapers/Glacier-Aurora.jpg",
+      "~/.local/share/icons/Glacier/private/apps/",
+      "~/.local/share/icons/Glacier/scalable/status/",
+      "~/.local/share/icons/Glacier/index.theme",
+      "~/.local/share/icons/Glacier/scalable/apps/glacier-launcher.svg",
+      "~/.local/share/plasma/plasmoids/org.glacier.dock/",
+      "~/.local/share/plasma/plasmoids/org.glacier.spotlight/",
+      "~/.local/share/plasma/plasmoids/org.glacier.menubar/",
+      "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "~/.config/plasmashellrc",
+      "~/.local/lib/glacier-suite/browser.py",
+      "~/.local/lib/glacier-suite/topsites.py",
+      "~/.local/bin/glacier-shell",
+      "~/.local/state/glacier/before-classic/"
+    ],
+    "browser": "WebKitGTK 4.1",
+    "search_provider": "DuckDuckGo",
+    "session_history_limit": 100,
+    "session_preview_limit": 20
   }
 }
