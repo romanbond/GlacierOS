@@ -6,6 +6,7 @@ test -s .local/evidence/phase6.clone
 scripts/host/push
 scripts/host/admin 'scripts/guest/refinement-system'
 scripts/host/admin 'scripts/guest/packages refinement'
+scripts/host/admin 'scripts/guest/packages classic'
 scripts/host/ssh 'cd ~/GlacierOS && scripts/build/aqua && scripts/guest/refinement'
 scripts/host/ssh 'cat /var/log/glacier-refinement.tsv' > .local/evidence/phase7-installed.tsv
 echo 'Review Debian updates and restart before running scripts/test/refinement.'

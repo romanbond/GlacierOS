@@ -1,0 +1,24 @@
+#!/bin/bash
+# Copy the optional owner-supplied image without converting it or publishing it.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ -f Aurora.jpg && ! -L Aurora.jpg ]]
+file -b Aurora.jpg | grep -q 'JPEG image data'
+digest=$(shasum -a 256 Aurora.jpg | awk '{print $1}')
+[[ $digest =~ ^[a-f0-9]{64}$ ]]
+scripts/host/ssh 'set -e; test "$(hostname)" = glacier-dev; umask 077; mkdir -p ~/.local/share/wallpapers; cat > ~/.local/share/wallpapers/Glacier-Aurora.jpg.next' < Aurora.jpg
+scripts/host/ssh "cd ~/GlacierOS && scripts/guest/session bash -s -- $digest" <<'GUEST'
+set -euo pipefail
+file="$HOME/.local/share/wallpapers/Glacier-Aurora.jpg"
+printf '%s  %s\n' "$1" "$file.next" | sha256sum -c -
+mv "$file.next" "$file"
+plasma-apply-wallpaperimage "$file"
+sleep 2
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+desktops().forEach(d=>{
+ d.currentConfigGroup=["Wallpaper","org.kde.image","General"];
+ let path=String(d.readConfig("Image"));
+ if (!path.endsWith("/Glacier-Aurora.jpg")) throw Error("Unexpected desktop background");
+ print(path+"\n");
+})'
+GUEST

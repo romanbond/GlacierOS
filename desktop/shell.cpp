@@ -57,6 +57,12 @@ class Shell final : public QObject {
         connect(action,&QAction::triggered,this,task);
         if(!KGlobalAccel::setGlobalShortcut(action,QKeySequence(key))) qWarning()<<"Shortcut unavailable:"<<key;
     }
+    static void launchApp(QString program, QStringList args = {}) {
+        // A menu restart must never end an application or its unsaved documents.
+        QStringList unit{"--user", "--collect", "--quiet", "--slice=app.slice",
+                         "--service-type=exec", "--working-directory=" + QDir::homePath(), "--", program};
+        QProcess::startDetached("/usr/bin/systemd-run", unit + args);
+    }
     void effect(QString name) {
         if(overlay) overlay->hide();
         auto call=QDBusMessage::createMethodCall("org.kde.kglobalaccel","/component/kwin","org.kde.kglobalaccel.Component","invokeShortcut");
@@ -73,13 +79,13 @@ public:
     }
 public slots:
     void About(){
-        QProcess::startDetached(QCoreApplication::applicationFilePath(), {"--about"});
+        launchApp(QCoreApplication::applicationFilePath(), {"--about"});
     }
-    void Preferences(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-core",{"preferences"}); }
-    void DockSettings(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-core",{"preferences","dock"}); }
-    void Monitor(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-suite",{"monitor"}); }
-    void Terminal(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-terminal",QStringList{}); }
-    void Browser(){ QProcess::startDetached(QDir::homePath()+"/.local/bin/glacier-suite",{"browser"}); }
+    void Preferences(){ launchApp(QDir::homePath()+"/.local/bin/glacier-core",{"preferences"}); }
+    void DockSettings(){ launchApp(QDir::homePath()+"/.local/bin/glacier-core",{"preferences","dock"}); }
+    void Monitor(){ launchApp(QDir::homePath()+"/.local/bin/glacier-suite",{"monitor"}); }
+    void Terminal(){ launchApp(QDir::homePath()+"/.local/bin/glacier-terminal",QStringList{}); }
+    void Browser(){ launchApp(QDir::homePath()+"/.local/bin/glacier-suite",{"browser"}); }
     void Dashboard(){ toggle("dashboard"); }
     void Search(){ toggle("search"); }
     void Find(const QString &text){ toggle("search",text.left(128)); }

@@ -19,7 +19,12 @@ PlasmoidItem {
         DBus.SessionBus.asyncCall({service: "org.glacier.Browser.p" + browserPid, path: "/Menu",
                                    iface: "org.glacier.Browser", member: command})
     }
-    Tasks.TasksModel { id: apps; groupMode: Tasks.TasksModel.GroupDisabled }
+    Tasks.TasksModel {
+        id: apps
+        groupMode: Tasks.TasksModel.GroupDisabled
+        onCountChanged: reset.restart()
+        onActiveTaskChanged: reset.restart()
+    }
     Repeater {
         model: apps
         delegate: Item {

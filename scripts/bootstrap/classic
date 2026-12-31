@@ -1,0 +1,11 @@
+#!/bin/bash
+# Apply the visual refinements to the dedicated Phase 7 guest.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test -s .local/evidence/phase7.clone
+scripts/host/push
+scripts/host/admin 'scripts/guest/packages classic'
+scripts/host/classic-icons
+scripts/host/ssh 'cd ~/GlacierOS && scripts/build/aqua && scripts/guest/classic'
+if [[ -f Aurora.jpg ]]; then scripts/host/classic-wallpaper; fi
+scripts/host/ssh 'cd ~/GlacierOS && scripts/test/refinement'
