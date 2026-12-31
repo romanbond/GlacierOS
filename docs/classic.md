@@ -12,7 +12,7 @@ Click the Apple mark for system actions, Browser, Terminal and Activity Monitor.
 The grid on the right opens the KDE application launcher.
 The day and 12-hour clock use the guest time zone. The network icon reports the actual connection type.
 Browser and Terminal have separate application menus at the top of the screen.
-The browser sends a fixed set of commands to the active window through the session message bus.
+The panel sends a fixed set of browser commands to the active window through the session message bus.
 F10 toggles the browser's local menu if the panel is unavailable.
 
 | Action | Control |
@@ -91,7 +91,7 @@ This run did not reboot the VM or start any recovery VM.
 
 1. Open the Apple menu.
 2. Click Terminal.
-3. Enter `printf 'Glacier test\\n'`.
+3. Enter `printf 'Glacier test\n'`.
 4. Confirm that Terminal displays Glacier test.
 5. Click the Safari compass in the dock to return to Browser.
 
