@@ -82,8 +82,17 @@ for setting,value in {"showDate":"true","dateFormat":"custom","customDateFormat"
     set_value(clock,setting,value)
 group=f"PlasmaViews][Panel {dock}"
 panels[group]["floating"]="0"
-panels[group+"][Defaults"]["thickness"]="90"
+panels[group+"][Defaults"]["thickness"]="102"
+panels[f"PlasmaViews][Panel {bar}][Defaults"]["thickness"]="22"
+shortcuts=home/".local/state/glacier/before-finder/shortcuts"
+if shortcuts.exists() and not shortcuts.with_suffix(".aligned").exists():
+    for group in list(layout):
+        if layout[group].get("plugin") == "org.kde.plasma.folder" and group.count("[")==1:
+            for setting,value in {"arrangement":"1","alignment":"1","iconSize":"2","sortMode":"1","labelWidth":"1"}.items():
+                set_value(group+"][General",setting,value)
 save(layout,applets)
+if shortcuts.exists():
+    shortcuts.with_suffix(".aligned").touch()
 save(panels,views)
 
 # Plasma chooses the south prefix for the bottom edge. Keep the top edge silver.

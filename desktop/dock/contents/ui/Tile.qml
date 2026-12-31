@@ -9,6 +9,7 @@ PlasmaCore.ToolTipArea {
     required property var artwork
     required property string label
     property bool running: false
+    property bool stack: false
     property bool calendar: false
     property bool minimized: false
     property real distance: Math.abs(dock.pointer-x-width/2)
@@ -32,14 +33,42 @@ PlasmaCore.ToolTipArea {
         NumberAnimation { target: tile; property:"lift"; to: 16; duration: 170; easing.type: Easing.OutQuad }
         NumberAnimation { target: tile; property:"lift"; to: 0; duration: 380; easing.type: Easing.OutBounce }
     }
+    // The light falls away under the icon instead of making an opaque strip.
+    Canvas {
+        anchors.horizontalCenter:parent.horizontalCenter
+        anchors.bottom:parent.bottom;anchors.bottomMargin:16
+        width:tile.width*1.17;height:15
+        opacity:.9-tile.lift*.035
+        onWidthChanged:requestPaint()
+        onPaint:{
+            const c=getContext("2d")
+            c.reset();c.scale(width,height)
+            const g=c.createRadialGradient(.5,.5,0,.5,.5,.5)
+            g.addColorStop(0,"rgba(15,7,22,.38)")
+            g.addColorStop(1,"rgba(18,8,22,0)")
+            c.fillStyle=g;c.fillRect(0,0,1,1)
+        }
+    }
+    Repeater {
+        model:tile.stack?3:0
+        Rectangle{
+            required property int index
+            width:picture.width*(.52+index*.07);height:width
+            anchors.horizontalCenter:picture.horizontalCenter
+            anchors.bottom:picture.bottom;anchors.bottomMargin:picture.height*(.42-index*.11)
+            radius:tile.label==="Applications"?width/2:2
+            rotation:tile.label==="Applications"?-7:0
+            color:index===1?"#ccd0d7":"#fffdfb";border.color:"#65616c"
+        }
+    }
     K.Icon {
         id: picture
         source: tile.artwork
-        width: Math.min(tile.height-20, tile.width*.98+tile.zoom*12)
+        width: Math.min(tile.height-20, tile.width*1.005+tile.zoom*17)
         height: width
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 20+tile.lift
+        anchors.bottomMargin: 18+tile.lift
         opacity: mouse.pressed ? .58 : 1
         smooth: true
         Loader {
@@ -72,20 +101,26 @@ PlasmaCore.ToolTipArea {
         anchors.top: picture.bottom
         anchors.topMargin: 1+2*tile.lift
         anchors.horizontalCenter: parent.horizontalCenter
-        width: picture.width; height:19; clip:true
+        width: picture.width; height:17; clip:true
         K.Icon {
             source: picture.source; width: picture.width; height:width
             transform: Scale { yScale:-1; origin.y:picture.height/2 }
-            opacity:.31
+            opacity:.35
         }
     }
-    Rectangle {
+    Canvas {
         visible: tile.running
-        width:13; height:7; radius:4
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom; anchors.bottomMargin:4
-        color:"#7000caff"
-        Rectangle { anchors.centerIn: parent; width:7; height:4; radius:2; color:"#dcffff" }
+        anchors.horizontalCenter:parent.horizontalCenter
+        anchors.bottom: parent.bottom;anchors.bottomMargin:1
+        width:22;height:12
+        onPaint:{
+            const c=getContext("2d")
+            c.reset();c.scale(1,.54)
+            const g=c.createRadialGradient(11,11,0,11,11,11)
+            g.addColorStop(0,"#ffffff");g.addColorStop(.29,"#f5ffff")
+            g.addColorStop(.54,"rgba(110,205,255,.88)");g.addColorStop(1,"rgba(80,172,255,0)")
+            c.fillStyle=g;c.fillRect(0,0,22,22)
+        }
     }
     Rectangle {
         anchors.fill: picture; radius:4; visible:tile.activeFocus || target.containsDrag

@@ -1,6 +1,7 @@
 import "Artwork.js" as Art
 import QtQuick
 import QtCore
+import Qt.labs.folderlistmodel
 import QtQuick.Layouts
 import org.kde.kirigami as K
 import QtQuick.Controls as C
@@ -45,6 +46,12 @@ PlasmoidItem {
         }
         onLauncherListChanged: if (initialized) Plasmoid.configuration.pins = launcherList
     }
+    FolderListModel {
+        id: trash
+        folder: StandardPaths.writableLocation(StandardPaths.GenericDataLocation) + "/Trash/files"
+        showHidden: true
+        showDotAndDotDot: false
+    }
     Backend.Backend { id: helper }
     Canvas {
         anchors.fill: parent
@@ -53,19 +60,20 @@ PlasmoidItem {
         onPaint: {
             const c=getContext("2d"), w=width, h=height
             c.reset()
-            let s=c.createLinearGradient(0,h-50,0,h-4)
-            s.addColorStop(0,"rgba(208,209,222,.52)")
-            s.addColorStop(.18,"rgba(166,167,182,.61)")
-            s.addColorStop(.65,"rgba(200,201,214,.58)")
-            s.addColorStop(1,"rgba(244,244,253,.68)")
+            let s=c.createLinearGradient(0,h-51,0,h-1)
+            s.addColorStop(0,"rgba(219,217,220,.48)")
+            s.addColorStop(.18,"rgba(180,177,186,.57)")
+            s.addColorStop(.65,"rgba(206,204,212,.45)")
+            s.addColorStop(1,"rgba(228,226,237,.58)")
             c.beginPath()
-            c.moveTo(31,h-50); c.lineTo(w-31,h-50)
-            c.lineTo(w-2,h-5); c.lineTo(2,h-5); c.closePath()
+            c.moveTo(28,h-51); c.lineTo(w-28,h-51)
+            c.lineTo(w-1,h-2); c.lineTo(1,h-2); c.closePath()
             c.fillStyle=s; c.fill()
-            c.strokeStyle="rgba(255,255,255,.83)"; c.lineWidth=1; c.stroke()
-            c.fillStyle="#708399"; c.fillRect(2,h-5,w-4,4)
-            c.fillStyle="#f0f6ff"; c.fillRect(2,h-5,w-4,1)
-            c.fillStyle="#384360"; c.fillRect(2,h-1,w-4,1)
+            c.strokeStyle="rgba(255,255,255,.30)"; c.lineWidth=1; c.stroke()
+            c.fillStyle="rgba(245,243,255,.20)";c.fillRect(18,h-21,w-36,1)
+            c.fillStyle="rgba(190,184,211,.36)";c.fillRect(12,h-19,w-24,16)
+            c.fillStyle="#efeef6"; c.fillRect(1,h-3,w-2,1)
+            c.fillStyle="#93909e"; c.fillRect(1,h-2,w-2,2)
         }
     }
     Row {
@@ -78,7 +86,7 @@ PlasmoidItem {
                 required property int index
                 required property var model
                 dock: root
-                label: model.AppName || model.display || "Application"
+                label: desktopId === "org.glacier.files" ? "Finder" : model.AppName || model.display || "Application"
                 readonly property string desktopId: String(model.AppId || launchUrl || "").replace(/^.*[:/]/,"").replace(/\.desktop$/,"")
                 calendar: desktopId === "org.glacier.calendar"
                 artwork: Art.images[desktopId] || root.bundled[desktopId] || model.decoration || "application-x-executable"
@@ -199,20 +207,24 @@ PlasmoidItem {
         }
         Tile {
             dock:root; label:"Applications"; artwork:Qt.resolvedUrl("book.svg")
-            onActivated: DBus.SessionBus.asyncCall({service:"org.kde.plasmashell", path:"/PlasmaShell",
+            stack: true
+            onActivated: root.invoke("AppStack")
+            onOptions: DBus.SessionBus.asyncCall({service:"org.kde.plasmashell",path:"/PlasmaShell",
                 iface:"org.kde.PlasmaShell",member:"activateLauncherMenu"})
         }
         Tile {
             dock:root; label:"Documents"; artwork:Qt.resolvedUrl("documents.svg")
-            onActivated: Qt.openUrlExternally(StandardPaths.writableLocation(StandardPaths.DocumentsLocation))
+            onActivated: root.invoke("DocStack")
+            onOptions: Qt.openUrlExternally(StandardPaths.writableLocation(StandardPaths.DocumentsLocation))
         }
         Tile {
-            dock:root; label:"Downloads";artwork:Art.images["org.glacier.downloads"] || Qt.resolvedUrl("stack.svg")
+            dock:root; stack:true; label:"Downloads";artwork:Art.images["org.glacier.downloads"] || Qt.resolvedUrl("stack.svg")
             onActivated: root.invoke("Stack")
             onOptions: root.invoke("Downloads")
         }
         Tile {
-            dock:root; label:"Trash";artwork:Art.images["org.glacier.trash"] || Qt.resolvedUrl("trash.svg")
+            dock:root; label:"Trash"
+            artwork: (trash.count>0 && Art.images["org.glacier.fulltrash"]) || Art.images["org.glacier.trash"] || Qt.resolvedUrl("trash.svg")
             onActivated: root.invoke("Trash")
         }
     }

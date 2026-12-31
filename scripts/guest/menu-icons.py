@@ -75,6 +75,7 @@ names = dict(
     dashboard="Dashboard",
     downloads="DownloadsFolder",
     trash="TrashIcon",
+    fulltrash="FullTrashIcon",
 )
 mapping = {}
 for key, name in names.items():

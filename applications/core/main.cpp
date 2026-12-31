@@ -4,7 +4,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     const auto args = app.arguments();
     const QString mode = args.value(1), path = args.value(2);
-    const QMap<QString, QString> names = {{"files", "Files"},
+    const QMap<QString, QString> names = {{"files", "Finder"},
                                           {"preferences", "System Preferences"},
                                           {"editor", "Text Editor"},
                                           {"calculator", "Calculator"},

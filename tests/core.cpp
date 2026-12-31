@@ -1,7 +1,7 @@
 #include "../applications/core/window.h"
-#include <QPdfView>
 #include <QPdfDocument>
 #include <QPdfPageNavigator>
+#include <QPdfView>
 #include <QtTest>
 
 using namespace Glacier;
@@ -96,6 +96,61 @@ class CoreTest : public QObject {
         QTRY_VERIFY(root.exists("Copy test/Summit.png"));
         findAction(w.get(), "Back")->trigger();
         QCOMPARE(w->windowTitle(), root.dirName());
+    }
+    void finderViews() {
+        QTemporaryDir local;
+        QVERIFY(local.isValid());
+        QImage test(80, 48, QImage::Format_RGB32);
+        for (int i = 1; i <= 12; ++i) {
+            test.fill(QColor::fromHsv(i * 24, 160, 240));
+            QVERIFY(test.save(local.filePath(QString("Image %1.png").arg(i))));
+        }
+        std::unique_ptr<Window> w(files(local.path()));
+        w->show();
+        auto pages = w->findChild<QStackedWidget *>();
+        auto icons = qobject_cast<QListView *>(pages->widget(0));
+        auto sidebar = w->findChild<QListWidget *>();
+        auto detail = qobject_cast<QSplitter *>(pages->widget(1));
+        QVERIFY(icons && sidebar && detail);
+        auto list = qobject_cast<QTreeView *>(detail->widget(1));
+        QVERIFY(list);
+        QTRY_COMPARE(icons->model()->rowCount(icons->rootIndex()), 12);
+        auto second = icons->model()->index(1, 0, icons->rootIndex());
+        QCOMPARE(second.data().toString(), "Image 2.png");
+        icons->setCurrentIndex(second);
+        findAction(w.get(), "Cover Flow")->trigger();
+        QCOMPARE(list->currentIndex(), second);
+        QCOMPARE(list->header()->visualIndex(3), 1);
+        auto flow = detail->widget(0);
+        QTest::keyClick(list, Qt::Key_Right);
+        QCOMPARE(list->currentIndex().row(), 2);
+        QTest::mouseClick(flow, Qt::LeftButton, Qt::NoModifier, {flow->width() / 2, flow->height() - 24});
+        QVERIFY(list->currentIndex().row() >= 5);
+        auto search = w->findChild<QLineEdit *>();
+        search->setText("no matches");
+        QCOMPARE(list->model()->rowCount(list->rootIndex()), 0);
+        search->clear();
+        findAction(w.get(), "Icons")->trigger();
+        auto apps = sidebar->findItems("Applications", Qt::MatchExactly);
+        QCOMPARE(apps.size(), 1);
+        QTest::mouseClick(sidebar->viewport(), Qt::LeftButton, Qt::NoModifier,
+                          sidebar->visualItemRect(apps.first()).center());
+        QCOMPARE(w->windowTitle(), "Applications");
+        QVERIFY(!findAction(w.get(), "Move to Trash")->isEnabled());
+        search->setText("Utilities");
+        QCOMPARE(icons->model()->rowCount(), 1);
+        icons->setCurrentIndex(icons->model()->index(0, 0));
+        findAction(w.get(), "Open")->trigger();
+        QCOMPARE(w->windowTitle(), "Utilities");
+        findAction(w.get(), "Back")->trigger();
+        findAction(w.get(), "Back")->trigger();
+        QCOMPARE(w->windowTitle(), QDir(local.path()).dirName());
+        QTRY_COMPARE(icons->model()->rowCount(icons->rootIndex()), 12);
+        QVERIFY(findAction(w.get(), "Move to Trash")->isEnabled());
+        auto slider = w->findChild<QSlider *>();
+        QVERIFY(slider);
+        slider->setValue(72);
+        QCOMPARE(icons->iconSize(), QSize(72, 72));
     }
     void editorRoundTrip() {
         std::unique_ptr<Window> w(editor(text));

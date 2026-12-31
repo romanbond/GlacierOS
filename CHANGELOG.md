@@ -70,3 +70,9 @@ The browser uses a Safari 4 layout and session previews. See the [test record](d
 Added the 80 × 24 Terminal window, eight profiles, movable tabs and the global Terminal menu.
 Matched the 13 default application positions, three stacks and Trash to the supplied desktop image.
 Removed the dark bars under the icons. See the [tests and file inventory](docs/terminal.md).
+
+## Finder and desktop refinement
+
+Reworked the file manager views, sidebar, toolbar, status bar and Cover Flow.
+Added the Finder menus on the desktop, translucent panel, three Dock stacks and desktop shortcuts.
+See the [comparison and test record](docs/finder.md).

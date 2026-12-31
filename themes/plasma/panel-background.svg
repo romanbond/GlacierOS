@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="48" viewBox="0 0 80 48">
   <defs><linearGradient id="silver" x2="0" y2="1">
-    <stop stop-color="#fafafa"/><stop offset="0.49" stop-color="#e7e7e7"/><stop offset="1" stop-color="#bcbcbc"/>
+    <stop stop-color="#ffffff" stop-opacity=".89"/>
+    <stop offset=".25" stop-color="#ffffff" stop-opacity=".73"/>
+    <stop offset="1" stop-color="#e7e7eb" stop-opacity=".57"/>
   </linearGradient></defs>
   <rect id="topleft" x="0" y="0" width="2" height="1" fill="#ffffff"/>
   <rect id="top" x="2" y="0" width="32" height="1" fill="#ffffff"/>

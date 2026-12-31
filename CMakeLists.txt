@@ -50,7 +50,7 @@ find_package(Qt6 REQUIRED COMPONENTS PrintSupport)
 set(CORE_SOURCES applications/core/files.cpp applications/core/preferences.cpp
     applications/core/editor.cpp applications/core/calculator.cpp applications/core/viewer.cpp)
 add_library(core-windows STATIC ${CORE_SOURCES})
-target_link_libraries(core-windows PUBLIC Qt6::Widgets Qt6::PrintSupport Qt6::PdfWidgets Qt6::DBus KF6::KIOWidgets)
+target_link_libraries(core-windows PUBLIC Qt6::Widgets Qt6::PrintSupport Qt6::PdfWidgets Qt6::DBus KF6::KIOWidgets KF6::Service)
 add_executable(glacier-core applications/core/main.cpp)
 target_link_libraries(glacier-core PRIVATE core-windows)
 add_executable(core-test tests/core.cpp)

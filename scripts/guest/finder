@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ $(hostname) == glacier-dev && $(id -un) == glacier ]]
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then exec scripts/guest/session scripts/guest/finder; fi
+state="$HOME/.local/state/glacier/before-finder"
+data="$HOME/.local/share"
+entry="$data/applications/org.glacier.files.desktop"
+mkdir -p "$state"
+for file in ~/.config/{plasmashellrc,plasma-org.kde.plasma.desktop-appletsrc} "$entry" \
+    "$data"/plasma/plasmoids/org.glacier.{dock,menubar,spotlight} "$data/plasma/desktoptheme/glacier" \
+    ~/.local/bin/{glacier-core,glacier-shell}; do
+    if [[ ! -e $state/${file##*/} ]]; then cp -Rp "$file" "$state/"; fi
+done
+for app in glacier-shell glacier-core; do
+    install -m755 build/aqua/"$app" "$HOME/.local/bin/$app.next"
+    mv "$HOME/.local/bin/$app.next" "$HOME/.local/bin/$app"
+done
+python3 scripts/guest/finder-shortcuts.py
+sed -i 's/^Name=Files$/Name=Finder/' "$entry"
+XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
+systemctl --user restart glacier-shell
+scripts/guest/layout
+systemctl --user is-active plasma-plasmashell glacier-shell

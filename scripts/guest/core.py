@@ -37,7 +37,7 @@ types = {
     "viewer": ["application/pdf", "image/png", "image/jpeg", "image/bmp", "image/gif"],
 }
 icons = {"files": "folder", "preferences": "preferences-system", "terminal": "utilities-terminal"}
-titles = {"files": "Files", "viewer": "Preview", "editor": "Text Editor",
+titles = {"files": "Finder", "viewer": "Preview", "editor": "Text Editor",
           "terminal": "Terminal", "calculator": "Calculator", "preferences": "System Preferences"}
 mime = read(config / "mimeapps.list")
 if not mime.has_section("Default Applications"):

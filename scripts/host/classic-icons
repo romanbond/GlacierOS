@@ -7,6 +7,16 @@ src=mac-os-x-lion-icon-pack/png
 [[ -d $src ]] || { echo "Using bundled Glacier icons"; exit 0; }
 files=(FinderIcon Safari Mail iTunes Preview Edit Terminal Calculator ActivityMonitor
        'Time Machine' PrefApp Dashboard DownloadsFolder TrashIcon appStore PhotoBooth)
+# Older private packs can omit individual Finder icons.
+for asset in GenericFolderIcon DesktopFolderIcon DocumentsFolderIcon DownloadsFolder HomeFolderIcon \
+    ApplicationsFolderIcon LibraryFolderIcon MovieFolderIcon MusicFolderIcon PicturesFolderIcon \
+    PublicFolderIcon SitesFolderIcon SystemFolderIcon UsersFolderIcon UtilitiesFolder DeveloperFolderIcon \
+    ToolbarDesktopFolderIcon ToolbarAppsFolderIcon ToolbarDocumentsFolderIcon ToolbarDownloadsFolderIcon \
+    ToolbarMovieFolderIcon ToolbarMusicFolderIcon ToolbarPicturesFolderIcon ToolbarUtilitiesFolderIcon \
+    SmartFolderIcon GenericNetworkIcon GenericAirDiskIcon GenericTimeMachineDiskIcon Clock pdf png jpeg \
+    iTunes-mp3 Movie GenericDocumentIcon FullTrashIcon; do
+    if [[ -f "$src/$asset.png" ]]; then files+=("$asset"); fi
+done
 for file in "${files[@]}"; do
     [[ -f "$src/$file.png" && ! -L "$src/$file.png" ]]
 done
